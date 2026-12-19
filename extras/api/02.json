@@ -1,0 +1,86 @@
+{
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Klein-Q8/workshop.png"
+    }
+  },
+  "11": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 1.0,
+      "resolution_steps": 16,
+      "image": [
+        "10",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ]
+    }
+  },
+  "1": {
+    "class_type": "RunnerKleinQ8",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerGenerate",
+    "inputs": {
+      "prompt": "相机修理铺，套色木刻版画。A hand-printed woodcut of a camera workshop. Preserve the workbench, lamp and repairer. Use broad carved lines, indigo ink and warm ochre on cream paper.",
+      "height": [
+        "12",
+        1
+      ],
+      "width": [
+        "12",
+        0
+      ],
+      "seed": 563014,
+      "image_strength": 0.35,
+      "pipeline": [
+        "1",
+        0
+      ],
+      "image": [
+        "11",
+        0
+      ],
+      "steps": 4
+    }
+  },
+  "21": {
+    "class_type": "ImageStitch",
+    "inputs": {
+      "direction": "right",
+      "match_image_size": true,
+      "spacing_width": 8,
+      "spacing_color": "black",
+      "image1": [
+        "11",
+        0
+      ],
+      "image2": [
+        "2",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "21",
+        0
+      ]
+    }
+  }
+}

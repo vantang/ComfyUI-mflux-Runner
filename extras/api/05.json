@@ -1,0 +1,110 @@
+{
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Klein-Q8/workshop.png"
+    }
+  },
+  "11": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 1.0,
+      "resolution_steps": 16,
+      "image": [
+        "10",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ]
+    }
+  },
+  "1": {
+    "class_type": "RunnerKleinQ8",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerGenerate",
+    "inputs": {
+      "prompt": "保留工作台，在窗外加入雪景。Keep the workbench and camera intact. Show a snow-covered street through the window, with soft blue reflections on the glass.",
+      "height": [
+        "12",
+        1
+      ],
+      "width": [
+        "12",
+        0
+      ],
+      "seed": 513889,
+      "image_strength": 0.35,
+      "pipeline": [
+        "1",
+        0
+      ],
+      "image": [
+        "11",
+        0
+      ],
+      "steps": 4
+    }
+  },
+  "13": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "10",
+        1
+      ]
+    }
+  },
+  "14": {
+    "class_type": "ImageBlur",
+    "inputs": {
+      "blur_radius": 6,
+      "sigma": 2.5,
+      "image": [
+        "13",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "11",
+        0
+      ],
+      "source": [
+        "2",
+        0
+      ],
+      "mask": [
+        "14",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Runner/05",
+      "images": [
+        "15",
+        0
+      ]
+    }
+  }
+}

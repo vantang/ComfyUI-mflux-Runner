@@ -1,0 +1,4 @@
+# Optional installation step for hosts without the inference runtime.
+# Review Torch and Transformers changes before installing into ComfyUI's environment.
+mflux~=0.24.0 ; sys_platform == "darwin" and platform_machine == "arm64"
+mlx~=0.32.0 ; sys_platform == "darwin" and platform_machine == "arm64"

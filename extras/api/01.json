@@ -1,0 +1,33 @@
+{
+  "1": {
+    "class_type": "RunnerKleinQ8",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerGenerate",
+    "inputs": {
+      "prompt": "初秋的山间小站，一盏灯还亮着。A small red funicular waits at a quiet mountain station just before sunrise. A lone conductor in a navy jacket folds a timetable beside the wooden ticket booth. Thin fog between tall cedar trees, glowing amber window reflected in wet stone steps, muted moss greens and rust red, a carefully composed travel photograph on 35 mm film. No lettering.",
+      "height": 1024,
+      "width": 1024,
+      "seed": 381641,
+      "image_strength": 0.3,
+      "pipeline": [
+        "1",
+        0
+      ],
+      "steps": 4
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "Runner/01"
+    }
+  }
+}

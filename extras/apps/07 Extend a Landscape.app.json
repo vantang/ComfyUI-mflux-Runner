@@ -1,0 +1,693 @@
+{
+  "id": "9ed33db0-85aa-484d-bb65-7b5421d44a85",
+  "revision": 0,
+  "last_node_id": 16,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 10,
+      "type": "LoadImage",
+      "pos": [
+        34,
+        70
+      ],
+      "size": [
+        328,
+        384
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null,
+          "label": "原图"
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        "Klein-Q8/workshop.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "Klein-Q8/workshop.png",
+        "upload": "image"
+      },
+      "title": "Source · Center crop to a square",
+      "color": "#2d435d",
+      "bgcolor": "#1c2c3c"
+    },
+    {
+      "id": 11,
+      "type": "ImageScale",
+      "pos": [
+        34,
+        533
+      ],
+      "size": [
+        328,
+        149
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "upscale_method",
+          "name": "upscale_method",
+          "type": "COMBO",
+          "widget": {
+            "name": "upscale_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "crop",
+          "name": "crop",
+          "type": "COMBO",
+          "widget": {
+            "name": "crop"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "lanczos",
+        768,
+        768,
+        "center"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "lanczos",
+        "width": 768,
+        "height": 768,
+        "crop": "center"
+      },
+      "title": "Crop to 768 × 768",
+      "color": "#2d435d",
+      "bgcolor": "#1c2c3c"
+    },
+    {
+      "id": 12,
+      "type": "ImagePadForOutpaint",
+      "pos": [
+        34,
+        761
+      ],
+      "size": [
+        328,
+        177
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImagePadForOutpaint"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "left",
+          "name": "left",
+          "type": "INT",
+          "widget": {
+            "name": "left"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "top",
+          "name": "top",
+          "type": "INT",
+          "widget": {
+            "name": "top"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "right",
+          "name": "right",
+          "type": "INT",
+          "widget": {
+            "name": "right"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "bottom",
+          "name": "bottom",
+          "type": "INT",
+          "widget": {
+            "name": "bottom"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "feathering",
+          "name": "feathering",
+          "type": "INT",
+          "widget": {
+            "name": "feathering"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4,
+            5
+          ],
+          "slot_index": 0
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            7
+          ],
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        288,
+        0,
+        288,
+        0,
+        64
+      ],
+      "widgets_values_named": {
+        "left": 288,
+        "top": 0,
+        "right": 288,
+        "bottom": 0,
+        "feathering": 64
+      },
+      "title": "Extend by 288 px on each side",
+      "color": "#534033",
+      "bgcolor": "#332820"
+    },
+    {
+      "id": 1,
+      "type": "RunnerKleinQ8",
+      "pos": [
+        457,
+        70
+      ],
+      "size": [
+        400,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerKleinQ8",
+        "cnr_id": "mflux-runner",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "FLUX.2-klein-4B-Q8"
+      ],
+      "widgets_values_named": {
+        "model": "FLUX.2-klein-4B-Q8"
+      },
+      "title": "Klein 4B · Local Q8"
+    },
+    {
+      "id": 2,
+      "type": "RunnerGenerate",
+      "pos": [
+        950,
+        70
+      ],
+      "size": [
+        450,
+        390
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerGenerate",
+        "cnr_id": "mflux-runner",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 3
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "image_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "image_strength"
+          }
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "将修理铺向两侧延伸。Extend the camera workshop on both sides, continuing the wooden shelves and workbench with consistent perspective and lighting. Keep a single repairer in the center.",
+        1344,
+        768,
+        4,
+        174962,
+        "randomize",
+        0.35
+      ],
+      "widgets_values_named": {
+        "prompt": "将修理铺向两侧延伸。Extend the camera workshop on both sides, continuing the wooden shelves and workbench with consistent perspective and lighting. Keep a single repairer in the center.",
+        "width": 1344,
+        "height": 768,
+        "steps": 4,
+        "seed": 174962,
+        "image_strength": 0.35,
+        "control_after_generate": "randomize"
+      },
+      "title": "Extend the scene"
+    },
+    {
+      "id": 15,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        1493,
+        70
+      ],
+      "size": [
+        378,
+        167
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "inputs": [
+        {
+          "localized_name": "destination",
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "localized_name": "x",
+          "name": "x",
+          "type": "INT",
+          "widget": {
+            "name": "x"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "y",
+          "name": "y",
+          "type": "INT",
+          "widget": {
+            "name": "y"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "resize_source",
+          "name": "resize_source",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "resize_source"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            8
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        0,
+        0,
+        false
+      ],
+      "widgets_values_named": {
+        "x": 0,
+        "y": 0,
+        "resize_source": false
+      },
+      "title": "Blend the center into the border",
+      "color": "#2c503d",
+      "bgcolor": "#182e26"
+    },
+    {
+      "id": 16,
+      "type": "SaveImage",
+      "pos": [
+        1493,
+        316
+      ],
+      "size": [
+        378,
+        429
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Runner/07"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Runner/07"
+      },
+      "title": "Save composite",
+      "color": "#2c503d",
+      "bgcolor": "#182e26"
+    }
+  ],
+  "links": [
+    [
+      1,
+      10,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      11,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      1,
+      0,
+      2,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ],
+    [
+      4,
+      12,
+      0,
+      2,
+      7,
+      "IMAGE"
+    ],
+    [
+      5,
+      12,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      2,
+      0,
+      15,
+      1,
+      "IMAGE"
+    ],
+    [
+      7,
+      12,
+      1,
+      15,
+      5,
+      "MASK"
+    ],
+    [
+      8,
+      15,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "definitions": {
+    "subgraphs": []
+  },
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        100,
+        70
+      ]
+    },
+    "frontendVersion": "1.61.21",
+    "linearMode": true,
+    "linearData": {
+      "inputs": [
+        [
+          "9ed33db0-85aa-484d-bb65-7b5421d44a85:10:image",
+          "image",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "9ed33db0-85aa-484d-bb65-7b5421d44a85:2:prompt",
+          "prompt",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "9ed33db0-85aa-484d-bb65-7b5421d44a85:2:width",
+          "width",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "9ed33db0-85aa-484d-bb65-7b5421d44a85:2:height",
+          "height",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "9ed33db0-85aa-484d-bb65-7b5421d44a85:2:image_strength",
+          "image_strength",
+          {
+            "description": "Higher values preserve more of the source"
+          }
+        ],
+        [
+          "9ed33db0-85aa-484d-bb65-7b5421d44a85:2:seed",
+          "seed",
+          {
+            "description": ""
+          }
+        ]
+      ],
+      "outputs": [
+        "16"
+      ]
+    }
+  }
+}

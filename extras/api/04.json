@@ -1,0 +1,52 @@
+{
+  "1": {
+    "class_type": "RunnerKleinQ8",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerEdit",
+    "inputs": {
+      "prompt": "将图二的缆车做成桌面模型。Use image 1 as the scene. Place a miniature of the red funicular from image 2 on the workbench beside the camera. Preserve the repairer and the light from the window. Match perspective and contact shadows.",
+      "height": 1024,
+      "width": 1024,
+      "seed": 736929,
+      "pipeline": [
+        "1",
+        0
+      ],
+      "steps": 4,
+      "image": [
+        "10",
+        0
+      ],
+      "reference": [
+        "11",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Klein-Q8/workshop.png"
+    }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Klein-Q8/train.png"
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "Runner/04"
+    }
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "id": "05244971-8485-456a-ae6d-9e06349feded",
+  "revision": 0,
+  "last_node_id": 22,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "RunnerKleinQ8",
+      "pos": [
+        34,
+        70
+      ],
+      "size": [
+        400,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerKleinQ8",
+        "cnr_id": "mflux-runner",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "FLUX.2-klein-4B-Q8"
+      ],
+      "widgets_values_named": {
+        "model": "FLUX.2-klein-4B-Q8"
+      },
+      "title": "Klein 4B · Local Q8"
+    },
+    {
+      "id": 2,
+      "type": "RunnerEdit",
+      "pos": [
+        574,
+        70
+      ],
+      "size": [
+        500,
+        390
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerEdit",
+        "cnr_id": "mflux-runner",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 1
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "reference",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "将工作台上的绿色台灯改为樱桃红色。Change only the green metal desk lamp to glossy cherry-red enamel. Preserve its exact shape, the lighting on the desk, the camera, the repairer, her pose and the composition. Keep the original photographic look.",
+        1024,
+        1024,
+        4,
+        260128,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "prompt": "将工作台上的绿色台灯改为樱桃红色。Change only the green metal desk lamp to glossy cherry-red enamel. Preserve its exact shape, the lighting on the desk, the camera, the repairer, her pose and the composition. Keep the original photographic look.",
+        "width": 1024,
+        "height": 1024,
+        "steps": 4,
+        "seed": 260128,
+        "control_after_generate": "randomize"
+      },
+      "title": "Edit one image"
+    },
+    {
+      "id": 10,
+      "type": "LoadImage",
+      "pos": [
+        34,
+        240
+      ],
+      "size": [
+        400,
+        350
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        "Klein-Q8/workshop.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "Klein-Q8/workshop.png",
+        "upload": "image"
+      },
+      "title": "Image 1 · Scene"
+    },
+    {
+      "id": 22,
+      "type": "SaveImage",
+      "pos": [
+        1280,
+        70
+      ],
+      "size": [
+        470,
+        540
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "Runner/03"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Runner/03"
+      },
+      "title": "Save image"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ],
+    [
+      2,
+      10,
+      0,
+      2,
+      6,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      22,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "definitions": {
+    "subgraphs": []
+  },
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        100,
+        70
+      ]
+    },
+    "frontendVersion": "1.61.21",
+    "linearMode": false,
+    "linearData": {
+      "inputs": [
+        [
+          "05244971-8485-456a-ae6d-9e06349feded:10:image",
+          "image",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "05244971-8485-456a-ae6d-9e06349feded:2:prompt",
+          "prompt",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "05244971-8485-456a-ae6d-9e06349feded:2:width",
+          "width",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "05244971-8485-456a-ae6d-9e06349feded:2:height",
+          "height",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "05244971-8485-456a-ae6d-9e06349feded:2:seed",
+          "seed",
+          {
+            "description": ""
+          }
+        ]
+      ],
+      "outputs": [
+        "22"
+      ]
+    }
+  }
+}

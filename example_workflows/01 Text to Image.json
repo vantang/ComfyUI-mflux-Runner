@@ -1,0 +1,282 @@
+{
+  "id": "e97592ab-4963-463d-8886-a5a493aa548b",
+  "revision": 0,
+  "last_node_id": 22,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "RunnerKleinQ8",
+      "pos": [
+        34,
+        70
+      ],
+      "size": [
+        400,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerKleinQ8",
+        "cnr_id": "mflux-runner",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "FLUX.2-klein-4B-Q8"
+      ],
+      "widgets_values_named": {
+        "model": "FLUX.2-klein-4B-Q8"
+      },
+      "title": "Klein 4B · Local Q8"
+    },
+    {
+      "id": 2,
+      "type": "RunnerGenerate",
+      "pos": [
+        584,
+        70
+      ],
+      "size": [
+        500,
+        390
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerGenerate",
+        "cnr_id": "mflux-runner",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 1
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "image_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "image_strength"
+          }
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "初秋的山间小站，一盏灯还亮着。A small red funicular waits at a quiet mountain station just before sunrise. A lone conductor in a navy jacket folds a timetable beside the wooden ticket booth. Thin fog between tall cedar trees, glowing amber window reflected in wet stone steps, muted moss greens and rust red, a carefully composed travel photograph on 35 mm film. No lettering.",
+        1024,
+        1024,
+        4,
+        381641,
+        "randomize",
+        0.3
+      ],
+      "widgets_values_named": {
+        "prompt": "初秋的山间小站，一盏灯还亮着。A small red funicular waits at a quiet mountain station just before sunrise. A lone conductor in a navy jacket folds a timetable beside the wooden ticket booth. Thin fog between tall cedar trees, glowing amber window reflected in wet stone steps, muted moss greens and rust red, a carefully composed travel photograph on 35 mm film. No lettering.",
+        "width": 1024,
+        "height": 1024,
+        "steps": 4,
+        "seed": 381641,
+        "image_strength": 0.3,
+        "control_after_generate": "randomize"
+      },
+      "title": "Generate from text"
+    },
+    {
+      "id": 22,
+      "type": "SaveImage",
+      "pos": [
+        1280,
+        70
+      ],
+      "size": [
+        470,
+        540
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "Runner/01"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Runner/01"
+      },
+      "title": "Save image"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ],
+    [
+      2,
+      2,
+      0,
+      22,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "definitions": {
+    "subgraphs": []
+  },
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        100,
+        70
+      ]
+    },
+    "frontendVersion": "1.61.21",
+    "linearMode": false,
+    "linearData": {
+      "inputs": [
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:2:prompt",
+          "prompt",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:2:width",
+          "width",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:2:height",
+          "height",
+          {
+            "description": ""
+          }
+        ],
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:2:image_strength",
+          "image_strength",
+          {
+            "description": "Higher values preserve more of the source"
+          }
+        ],
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:2:seed",
+          "seed",
+          {
+            "description": ""
+          }
+        ]
+      ],
+      "outputs": [
+        "22"
+      ]
+    }
+  }
+}

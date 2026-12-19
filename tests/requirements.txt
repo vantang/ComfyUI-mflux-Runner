@@ -1,0 +1,5 @@
+# Test and release tooling, separate from the ComfyUI environment.
+Pillow>=10.1.0
+packaging>=23
+pathspec>=1.0
+PyYAML>=6.0

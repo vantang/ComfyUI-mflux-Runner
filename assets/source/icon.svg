@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>mflux Runner</title>
+  <defs>
+    <linearGradient id="ground" x1="0" x2=".84" y1="0" y2="1">
+      <stop stop-color="#0e353d"/><stop offset="1" stop-color="#04151f"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" x2=".85" y1="0" y2="1">
+      <stop stop-color="#d5ffef"/><stop offset=".47" stop-color="#63f4bc"/>
+      <stop offset="1" stop-color="#21c5be"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="88" fill="url(#ground)"/>
+  <g id="mark">
+    <path fill="url(#ribbon)" d="M120 82H243C307 82 343 118 328 173C318 209 289 231 251 238L314 317H241L162 213H36L71 165H142L162 192H224C245 192 263 184 268 167C274 147 260 135 238 135H83Z"/>
+    <path fill="#2ccac0" d="M109 241H174L121 317H56Z"/>
+    <circle cx="318" cy="265" r="20" fill="#ffaf71"/>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+{
+  "1": {
+    "class_type": "RunnerKleinQ8",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerEdit",
+    "inputs": {
+      "prompt": "将工作台上的绿色台灯改为樱桃红色。Change only the green metal desk lamp to glossy cherry-red enamel. Preserve its exact shape, the lighting on the desk, the camera, the repairer, her pose and the composition. Keep the original photographic look.",
+      "height": 1024,
+      "width": 1024,
+      "seed": 260128,
+      "pipeline": [
+        "1",
+        0
+      ],
+      "steps": 4,
+      "image": [
+        "10",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Klein-Q8/workshop.png"
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "Runner/03"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Source-only development and release files. Keep both READMEs, benchmark plots,
+# user documentation, canvas workflows, apps and API examples in the package.
+.github/
+scripts/
+tests/
+.gitignore
+.comfyignore
+CONTRIBUTING.md
+docs/RELEASE.md
+assets/source/
+AGENTS.md
+.local/
+artifacts/
+output/
+models/
+*.log
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+.env*
+__pycache__/
+.DS_Store

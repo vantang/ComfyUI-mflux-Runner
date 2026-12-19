@@ -1,0 +1,65 @@
+{
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Klein-Q8/fox.png"
+    }
+  },
+  "1": {
+    "class_type": "RunnerKleinQ8",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerGenerate",
+    "inputs": {
+      "pipeline": [
+        "3",
+        0
+      ],
+      "prompt": "森林晨雾中的一只赤狐，站在长满青苔的倒木上，回头望向镜头。A single wild red fox with rust-orange fur, a white chest and a bushy white-tipped tail. Low angle, three-quarter view, alert amber eyes in sharp focus. A few small ochre mushrooms and delicate ferns in the foreground, layers of dark evergreen trees fading into blue mist. Slanting rays of early morning sunlight catch the fine hairs along its ears and back. Natural colors, intimate wildlife photograph, fine film grain, 85mm lens.",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4, "image_strength": 0.3,
+      "seed": 20261217
+    }
+  },
+  "21": {
+    "class_type": "ImageStitch",
+    "inputs": {
+      "direction": "right",
+      "match_image_size": true,
+      "spacing_width": 8,
+      "spacing_color": "black",
+      "image1": [
+        "10",
+        0
+      ],
+      "image2": [
+        "2",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "21",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "RunnerDynamicLoRA",
+    "inputs": {
+      "pipeline": [
+        "1",
+        0
+      ],
+      "lora": "RebelMidjourney (KLEIN 4B).safetensors",
+      "scale": 0.4
+    }
+  }
+}
