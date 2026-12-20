@@ -144,8 +144,8 @@ class Matrix(unittest.TestCase):
         work = self.root / "job"
         work.mkdir()
         REGISTRY.prepare_worker(job, work)
-        self.assertEqual((work / "black-forest-labs/FLUX.2-klein-4B").resolve(), folder)
-        self.assertEqual((work / "mlx-community/gpt-oss-20b-MXFP4-Q8").resolve(), folder / "encoder")
+        self.assertEqual((work / "black-forest-labs/FLUX.2-klein-4B").resolve(), folder.resolve())
+        self.assertEqual((work / "mlx-community/gpt-oss-20b-MXFP4-Q8").resolve(), (folder / "encoder").resolve())
         (folder / "encoder/model.safetensors").unlink()
         with self.assertRaisesRegex(ValueError, "encoder"):
             catalog.validate_model(folder, "models")
