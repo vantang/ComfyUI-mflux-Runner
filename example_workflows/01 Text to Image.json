@@ -2,7 +2,7 @@
   "id": "e97592ab-4963-463d-8886-a5a493aa548b",
   "revision": 0,
   "last_node_id": 22,
-  "last_link_id": 2,
+  "last_link_id": 3,
   "nodes": [
     {
       "id": 1,
@@ -21,7 +21,7 @@
       "properties": {
         "Node name for S&R": "RunnerKleinQ8",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -38,7 +38,7 @@
           "name": "MFLUX_RUNNER_Q8",
           "type": "MFLUX_RUNNER_Q8",
           "links": [
-            1
+            3
           ],
           "slot_index": 0
         }
@@ -68,7 +68,7 @@
       "properties": {
         "Node name for S&R": "RunnerGenerate",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -200,12 +200,76 @@
         "filename_prefix": "Runner/01"
       },
       "title": "Save image"
+    },
+    {
+      "id": 3,
+      "type": "RunnerDynamicLoRA",
+      "pos": [
+        34,
+        224
+      ],
+      "size": [
+        370,
+        106
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerDynamicLoRA",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 3
+        },
+        {
+          "name": "lora",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "lora"
+          }
+        },
+        {
+          "name": "scale",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "scale"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "[none]",
+        1.0
+      ],
+      "widgets_values_named": {
+        "lora": "[none]",
+        "scale": 1.0
+      },
+      "title": "Optional dynamic LoRA",
+      "color": "#225348",
+      "bgcolor": "#162f2d"
     }
   ],
   "links": [
     [
       1,
-      1,
+      3,
       0,
       2,
       0,
@@ -218,6 +282,14 @@
       22,
       0,
       "IMAGE"
+    ],
+    [
+      3,
+      1,
+      0,
+      3,
+      0,
+      "MFLUX_RUNNER_Q8"
     ]
   ],
   "groups": [],
@@ -260,17 +332,24 @@
           }
         ],
         [
-          "e97592ab-4963-463d-8886-a5a493aa548b:2:image_strength",
-          "image_strength",
-          {
-            "description": "Higher values preserve more of the source"
-          }
-        ],
-        [
           "e97592ab-4963-463d-8886-a5a493aa548b:2:seed",
           "seed",
           {
             "description": ""
+          }
+        ],
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:3:lora",
+          "lora",
+          {
+            "description": "Select [none] to skip the LoRA"
+          }
+        ],
+        [
+          "e97592ab-4963-463d-8886-a5a493aa548b:3:scale",
+          "scale",
+          {
+            "description": "LoRA strength"
           }
         ]
       ],

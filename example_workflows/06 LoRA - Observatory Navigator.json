@@ -21,7 +21,7 @@
       "properties": {
         "Node name for S&R": "RunnerKleinQ8",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -71,7 +71,7 @@
       "properties": {
         "Node name for S&R": "RunnerGenerate",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -315,7 +315,7 @@
       "properties": {
         "Node name for S&R": "RunnerDynamicLoRA",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -427,7 +427,7 @@
       "properties": {
         "Node name for S&R": "RunnerGenerate",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -610,7 +610,7 @@
           "3a73d8b4-6444-4a6d-a6f0-12e51b825edc:4:value",
           "value",
           {
-            "description": "Observatory Navigator · Shared prompt"
+            "description": "Navigator · Shared prompt"
           }
         ],
         [
@@ -624,7 +624,7 @@
           "3a73d8b4-6444-4a6d-a6f0-12e51b825edc:3:scale",
           "scale",
           {
-            "description": "Dynamic LoRA strength, default 0.4"
+            "description": "LoRA strength (default 0.4)"
           }
         ]
       ],

@@ -11,7 +11,7 @@ from unittest.mock import patch
 from PIL import Image
 
 import runner
-import worker
+from engine import REGISTRY
 
 base = Path(__file__).resolve().parents[1]
 
@@ -56,6 +56,13 @@ class Lifecycle(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.run_job()
 
+    def test_transport_preserves_alpha_after_cleanup(self):
+        self.script.write_text(
+            'from PIL import Image\nImage.new("RGBA", (1, 1), (9, 8, 7, 6)).save("out.png")'
+        )
+        result = self.run_job()
+        self.assertEqual(result.getpixel((0, 0)), (9, 8, 7, 6))
+
     def test_concurrent(self):
         self.script.write_text("""import json,time,pathlib
 from PIL import Image
@@ -80,7 +87,7 @@ with open("../busy","x"):
 class Examples(unittest.TestCase):
     def test_graphs(self):
         examples = base / "extras"
-        for folder, count in [(examples / "apps", 7), (base / "example_workflows", 8)]:
+        for folder, count in [(examples / "apps", 8), (base / "example_workflows", 9)]:
             files = list(folder.glob("*.json"))
             self.assertEqual(len(files), count)
             for f in files:
@@ -200,14 +207,15 @@ class Examples(unittest.TestCase):
             for edit, count in [(False, 0), (False, 1), (True, 1), (True, 2)]:
                 job = dict(
                     graph["2"]["inputs"],
-                    edit=edit,
+                    task="edit" if edit else "generate",
                     images=refs[:count],
+                    base_model="flux2-klein-4b", bits=8,
                     model=str(models / "mlx" / graph["1"]["inputs"]["model"]),
-                    lora=str(models / "loras" / graph["3"]["inputs"]["lora"]),
-                    scale=0.4,
+                    adapters=[(str(models / "loras" / graph["3"]["inputs"]["lora"]), 0.4)],
                 )
                 cli = flux2_edit_generate if edit else flux2_generate
-                with patch.object(sys, "argv", worker.arguments(job)):
+                _, arguments = REGISTRY.invocation(job)
+                with patch.object(sys, "argv", arguments):
                     a = cli.build_parser().parse_args()
                 self.assertEqual(
                     (

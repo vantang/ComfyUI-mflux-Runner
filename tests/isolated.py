@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 
 from PIL import Image
-from fixtures import NIJI, REBEL, model_at
+from fixtures import NIJI, REBEL, krea_at, model_at
 from navigator import Navigator, stamp
 
 if not __debug__:
@@ -23,6 +23,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("core", type=Path)
 parser.add_argument("--package", type=Path, default=repo, help="Test an extracted Runner package")
 parser.add_argument("--schema-out", type=Path, help="Export node definitions for offline UI inspection")
+parser.add_argument("--inventory-out", type=Path, help="Export only public Runner IDs, labels and socket types")
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument(
     "--real", action="store_true", help="Run the one-image historical regression"
@@ -36,16 +37,16 @@ args = parser.parse_args()
 core = args.core.resolve()
 real = args.real or args.demo
 package = args.package.resolve()
-if real and (package != repo or args.schema_out):
+if real and (package != repo or args.schema_out or args.inventory_out):
     parser.error("Package and schema tests are mock-only")
 sys.argv = [sys.argv[0]]
 sys.path.insert(0, str(core))
-import comfy.cli_args
+import comfy.cli_args  # noqa: E402
 
 comfy.cli_args.args.cpu = True
-import execution
-import folder_paths
-import nodes
+import execution  # noqa: E402
+import folder_paths  # noqa: E402
+import nodes  # noqa: E402
 
 
 def sample(pid=os.getpid()):
@@ -101,6 +102,29 @@ def node_info(name):
     )
 
 
+class NoInferenceImports:
+    """Keep node discovery possible on extraction hosts without an MLX runtime."""
+
+    @staticmethod
+    def find_spec(fullname, path=None, target=None):
+        if fullname.partition(".")[0] in ("mlx", "mflux"):
+            raise AssertionError(f"The ComfyUI host tried to import {fullname}")
+
+
+def inventory(names):
+    public = []
+    for name in sorted(names):
+        info = node_info(name)
+        public.append(dict(
+            node_id=name, display_name=info["display_name"], category=info["category"],
+            inputs={group: {key: spec[0] if isinstance(spec[0], str) else "COMBO"
+                            for key, spec in info["input"].get(group, {}).items()}
+                    for group in ("required", "optional")},
+            outputs=info["output"],
+        ))
+    return public
+
+
 def check_templates(root):
     # Use ComfyUI's actual discovery handler, entirely in memory, with no server.
     from aiohttp import web
@@ -116,7 +140,7 @@ def check_templates(root):
     handler = next(r.handler for r in routes if r.path == "/workflow_templates")
     listing = json.loads(asyncio.run(handler(None)).text)
     expected = sorted(p.stem for p in (package / "example_workflows").glob("*.json"))
-    assert len(expected) == 8 and sorted(listing[package.name]) == expected, listing
+    assert len(expected) == 9 and sorted(listing[package.name]) == expected, listing
     print("ComfyUI example discovery OK", len(expected))
 
 
@@ -148,12 +172,15 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in (
         "nodes_images",
         "nodes_mask",
+        "nodes_compositing",
         "nodes_primitive",
         "nodes_post_processing",
     ):
         assert asyncio.run(
             nodes.load_custom_node(str(core / f"comfy_extras/{name}.py"))
         )
+    if not real:
+        sys.meta_path.insert(0, NoInferenceImports())
     assert asyncio.run(nodes.load_custom_node(str(package)))
     runner = sys.modules[
         next(
@@ -169,29 +196,32 @@ with tempfile.TemporaryDirectory() as tmp:
     )
     if not real:
         extension = sys.modules[runner.__package__]
-        runtime_error = extension.runtime_error()
+        runtime_error = extension.runtime.runtime_error()
         if runtime_error:
             with TestCase().assertLogs(level="ERROR"):
                 invalid = asyncio.run(execution.validate_prompt("runtime", copy.deepcopy(graph), None))
             assert not invalid[0] and runtime_error in str(invalid), invalid
             print("Diagnostic check OK", runtime_error)
-            extension.runtime_error = lambda: None  # Remaining checks use a color fixture.
+            extension.runtime.runtime_error = lambda: None  # Remaining checks use a color fixture.
 
         # A stale graph fails clearly even before anything is installed.
-        assert not extension.choices("mlx") and not extension.choices("loras")
+        choices = extension.comfy_nodes.loaders.choices
+        assert not choices("mlx") and not choices("loras")
+        manifest = json.loads((package / "node_list.json").read_text())
+        empty_inventory = inventory(manifest)
+        assert not hasattr(extension, "NODE_CLASS_MAPPINGS")
         with TestCase().assertLogs(level="ERROR"):
             missing = asyncio.run(execution.validate_prompt("empty", copy.deepcopy(graph), None))
         assert not missing[0] and "Klein 4B Q8" in str(missing), missing
         model_at(models / "mlx")
         fake.write_text("green")
         (models / "loras" / NIJI).write_text("blue")
-        types = {"RunnerKleinQ8", "RunnerDynamicLoRA", "RunnerGenerate", "RunnerEdit"}
-        assert types <= nodes.NODE_CLASS_MAPPINGS.keys()
-        if args.schema_out:
-            for api_file in (package / "extras/api").glob("*.json"):
-                types.update(n["class_type"] for n in json.loads(api_file.read_text()).values())
-            schemas = {name: node_info(name) for name in sorted(types)}
-            args.schema_out.write_text(json.dumps(schemas, ensure_ascii=False, indent=2))
+        types = set(manifest)
+        actual = {k: v for k, v in nodes.NODE_CLASS_MAPPINGS.items()
+                  if v.__module__.startswith(extension.__name__ + ".")}
+        assert types == set(actual), (types, set(actual))
+        assert {k: node_info(k)["display_name"] for k in actual} == manifest
+        print("Runtime nodes match node_list.json", len(types))
         assert "mlx.core" not in sys.modules and "mflux" not in sys.modules
         print("V3 registration, empty catalog and offline fixtures OK")
     valid = asyncio.run(execution.validate_prompt("test", graph, None))
@@ -232,15 +262,18 @@ assert len(j["images"]) == {736929:2,260128:1,563014:1,513889:1,174962:1}.get(j[
 for path in j["images"]:
     with Image.open(path) as image:
         image.verify()
-if j["edit"] and len(j["images"])==2:
+if j["task"] == "edit" and len(j["images"])==2:
     assert Image.open(j["images"][1]).getpixel((0,0))==(0,0,255)
-color=Path(j["lora"]).read_text() if j["lora"] else "red"
-Image.new("RGB",(j["width"],j["height"]),color).save("out.png")
+colors={"blue":"blue","green":"green"}
+color=colors.get(Path(j["adapters"][-1][0]).read_text(), "red") if j["adapters"] else "red"
+Image.new("RGBA" if j["adapters"] else "RGB",(j["width"],j["height"]),color).save("out.png")
 """)
     stats = []
 
     class Measured(subprocess.Popen):
         def __init__(self, *a, **kw):
+            if not real:
+                self.job = json.loads((Path(kw["cwd"]) / "job.json").read_text())
             if args.demo:
                 self.work = Path(kw["cwd"])
             if args.demo and stats:
@@ -309,8 +342,9 @@ Image.new("RGB",(j["width"],j["height"]),color).save("out.png")
             with Image.open(
                 max(root.glob("*.png"), key=lambda p: p.stat().st_mtime_ns)
             ) as preview:
+                assert preview.mode == "RGB", preview.mode
                 assert (
-                    preview.convert("RGB").getpixel((1100, 0))
+                    preview.getpixel((1100, 0))
                     == [(0, 128, 0), (0, 0, 255)][i]
                 )
         if real:
@@ -355,7 +389,51 @@ Image.new("RGB",(j["width"],j["height"]),color).save("out.png")
                     assert preview.convert("RGB").getpixel((0, 0)) == (255, 0, 0)
                     assert preview.convert("RGB").getpixel((1100, 0)) == (0, 0, 255)
             print(path.stem, "OK")
-        assert len(stats) == 12
+        assert len(stats) == 13
+        assert stats[-1].job["steps"] == 4 and stats[-1].job["adapters"] == []
+        for path in (fake, models / "loras" / NIJI):
+            header = b'{"x.lora_down.weight":{}}'
+            path.write_bytes(len(header).to_bytes(8, "little") + header)
+        for model, base, bits, steps in (
+            (krea_at(models / "mlx"), "krea-2", 6, 8),
+            (model_at(models / "mlx", "Z-Image-Turbo-Q8"), "z-image-turbo", 8, 9),
+            (model_at(models / "mlx", "Klein-9B-Q4", 4), "flux2-klein-9b", 4, 4),
+            (model_at(models / "mlx", "Klein-4B-Q5", 5), "flux2-klein-4b", 5, 4),
+        ):
+            graph = json.loads((package / "extras/api/09.json").read_text())
+            graph["1"]["inputs"]["model"] = model.name
+            graph["3"]["inputs"].update(lora=REBEL, scale=0.5)
+            graph["4"] = dict(class_type="RunnerDynamicLoRA",
+                              inputs=dict(pipeline=["3", 0], lora=NIJI, scale=-0.2))
+            graph["2"]["inputs"]["pipeline"] = ["4", 0]
+            valid = asyncio.run(execution.validate_prompt(base, graph, None))
+            assert valid[0] and not valid[3], valid
+            count = len(stats)
+            result = executor.execute(graph, base, {}, valid[2])
+            assert result.success and len(stats) == count + 1, result.status_messages
+            job = stats[-1].job
+            assert (job["base_model"], job["bits"], job["steps"]) == (base, bits, steps)
+            assert [(Path(p).name, s) for p, s in job["adapters"]] == [(REBEL, 0.5), (NIJI, -0.2)]
+            if base in ("krea-2", "z-image-turbo"):
+                config = extension.comfy_nodes.Config(str(model), base, bits)
+                with TestCase().assertRaisesRegex(ValueError, "Unsupported task"):
+                    extension.Edit.execute(config, "edit", 1024, 1024, steps, 42)
+            print(base, bits, steps, "OK")
+        assert len(stats) == 17
+        from graph_cases import exercise
+        exercise(extension, runner, execution, executor, models, inputs, stats)
+        from advanced_cases import run_examples
+        run_examples(package, extension, runner, execution, executor, models, inputs, stats)
+        assert inventory(manifest) == empty_inventory
+        print("Public node inventory stable with empty and populated catalogs", len(manifest))
+        if args.inventory_out:
+            args.inventory_out.write_text(json.dumps(empty_inventory, ensure_ascii=False, indent=2) + "\n")
+        if args.schema_out:
+            types.update(("MaskToImage", "JoinImageWithAlpha"))
+            for api_file in (package / "extras/api").glob("*.json"):
+                types.update(n["class_type"] for n in json.loads(api_file.read_text()).values())
+            schemas = {name: node_info(name) for name in sorted(types)}
+            args.schema_out.write_text(json.dumps(schemas, ensure_ascii=False, indent=2))
         assert all(child.returncode == 0 for child in stats)
         assert "mlx.core" not in sys.modules and "mflux" not in sys.modules
     print("passed", len(stats))

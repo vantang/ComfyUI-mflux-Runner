@@ -1,0 +1,44 @@
+{
+  "1": {
+    "class_type": "RunnerLocalModel",
+    "inputs": {
+      "model": "FLUX.2-klein-4B-Q8"
+    }
+  },
+  "2": {
+    "class_type": "RunnerGenerate",
+    "inputs": {
+      "prompt": "A woman in a yellow raincoat waits beside a green bicycle at a ferry terminal. A boat approaches in the distance. Cloudy afternoon.",
+      "height": 1024,
+      "width": 1024,
+      "seed": 42,
+      "image_strength": 0.3,
+      "pipeline": [
+        "3",
+        0
+      ],
+      "steps": 0
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "Runner/09"
+    }
+  },
+  "3": {
+    "class_type": "RunnerDynamicLoRA",
+    "inputs": {
+      "pipeline": [
+        "1",
+        0
+      ],
+      "lora": "[none]",
+      "scale": 1.0
+    }
+  }
+}

@@ -1,7 +1,7 @@
 [project]
 name = "mflux-runner"
-version = "0.1.0"
-description = "Run local FLUX.2 Klein 4B Q8 on Apple Silicon with dynamic LoRA, image editing and per-image memory release."
+version = "0.2.0"
+description = "Requires an Apple Silicon Mac and native arm64 Python. Run FLUX, Z-Image and SeedVR2 locally with dynamic LoRAs, editing, upscaling and per-image memory release."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
@@ -11,7 +11,7 @@ dependencies = [
 ]
 classifiers = [
     "Operating System :: MacOS",
-    "Environment :: GPU :: Apple Metal",
+    # Temporarily omit the accelerator until Manager recognizes Metal. See docs/REGISTRY.md.
     "Programming Language :: Python :: 3",
 ]
 

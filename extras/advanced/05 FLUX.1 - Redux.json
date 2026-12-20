@@ -1,0 +1,482 @@
+{
+  "id": "82b6cf24-5eba-5b6a-8403-cee97c227dc5",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "RunnerLocalModel",
+      "pos": [
+        40,
+        55
+      ],
+      "size": [
+        460,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RunnerLocalModel",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "title": "Local model · dev-redux",
+      "widgets_values": [
+        "dev-redux-mflux-q4"
+      ],
+      "widgets_values_named": {
+        "model": "dev-redux-mflux-q4"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        225
+      ],
+      "size": [
+        460,
+        325
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "title": "Source image",
+      "widgets_values": [
+        "Runner/scene.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "Runner/scene.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "RunnerReference",
+      "pos": [
+        575,
+        245
+      ],
+      "size": [
+        460,
+        110
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "redux_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "redux_strength"
+          }
+        },
+        {
+          "name": "previous",
+          "type": "MFLUX_RUNNER_REFERENCES",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_REFERENCES",
+          "type": "MFLUX_RUNNER_REFERENCES",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RunnerReference",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "title": "Reference 1 · Strong",
+      "widgets_values": [
+        0.8
+      ],
+      "widgets_values_named": {
+        "redux_strength": 0.8
+      }
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        625
+      ],
+      "size": [
+        460,
+        325
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "title": "Second reference",
+      "widgets_values": [
+        "Runner/reference.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "Runner/reference.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 5,
+      "type": "RunnerReference",
+      "pos": [
+        575,
+        625
+      ],
+      "size": [
+        460,
+        110
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "redux_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "redux_strength"
+          }
+        },
+        {
+          "name": "previous",
+          "type": "MFLUX_RUNNER_REFERENCES",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_REFERENCES",
+          "type": "MFLUX_RUNNER_REFERENCES",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RunnerReference",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "title": "Reference 2 · Subtle",
+      "widgets_values": [
+        0.35
+      ],
+      "widgets_values_named": {
+        "redux_strength": 0.35
+      }
+    },
+    {
+      "id": 6,
+      "type": "RunnerRedux",
+      "pos": [
+        1110,
+        55
+      ],
+      "size": [
+        460,
+        550
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 4
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "guidance",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "guidance"
+          }
+        },
+        {
+          "name": "references",
+          "type": "MFLUX_RUNNER_REFERENCES",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RunnerRedux",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "title": "FLUX.1 Redux · Blend two references",
+      "widgets_values": [
+        "A coastal village at sunset.",
+        1024,
+        1024,
+        0,
+        20261217,
+        "fixed",
+        -1.0
+      ],
+      "widgets_values_named": {
+        "prompt": "A coastal village at sunset.",
+        "width": 1024,
+        "height": 1024,
+        "steps": 0,
+        "seed": 20261217,
+        "control_after_generate": "fixed",
+        "guidance": -1.0
+      }
+    },
+    {
+      "id": 7,
+      "type": "PreviewImage",
+      "pos": [
+        1645,
+        55
+      ],
+      "size": [
+        460,
+        360
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "title": "Result",
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      4,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      5,
+      2,
+      "MFLUX_RUNNER_REFERENCES"
+    ],
+    [
+      4,
+      1,
+      0,
+      6,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      7,
+      "MFLUX_RUNNER_REFERENCES"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.58,
+      "offset": [
+        35,
+        45
+      ]
+    }
+  }
+}

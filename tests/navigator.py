@@ -36,9 +36,10 @@ class Navigator:
             4,
             20261217,
         )
-        if job["lora"]:
-            assert Path(job["lora"]).name == self.graph["3"]["inputs"]["lora"]
-            assert job["scale"] == 0.4
+        if job["adapters"]:
+            (path, scale), = job["adapters"]
+            assert Path(path).name == self.graph["3"]["inputs"]["lora"]
+            assert scale == 0.4
             case = "B-RebelMJ-040"
         else:
             case = "A-Klein-Q8"

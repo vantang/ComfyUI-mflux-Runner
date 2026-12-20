@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="720" viewBox="0 0 1680 720">
-  <title>mflux Runner for Apple Silicon</title>
+  <title>mflux Runner for Apple Silicon · FLUX, Z-Image and SeedVR2</title>
+  <desc>Generate, edit, control and upscale images locally in ComfyUI.</desc>
   <defs>
     <linearGradient id="ground" x1="0" x2=".84" y1="0" y2="1">
       <stop stop-color="#0e353d"/><stop offset="1" stop-color="#04151f"/>
@@ -92,10 +93,10 @@
     <circle cx="318" cy="265" r="20" fill="#ffaf71"/>
   </g></g>
   <g font-family="Helvetica Neue,Arial,sans-serif">
-    <circle cx="121" cy="152" r="8" fill="#ffaf71"/>
-    <text x="151" y="161" font-size="26" font-weight="600" letter-spacing="4.6" fill="#bef3e7">COMFYUI   /   APPLE SILICON</text>
-    <text x="103" y="344" font-size="135" font-weight="700" letter-spacing="-5.0" fill="#f4faf9">mflux <tspan fill="#72edc1">Runner</tspan></text>
-    <text x="112" y="432" font-size="48" font-weight="500" letter-spacing="-1.4" fill="#eff9f8">FLUX.2 Klein 4B Q8</text>
-    <text x="114" y="571" font-size="31" font-weight="400" fill="#b1cbcf">Dynamic LoRA   ·   Local inference   ·   Memory release</text>
+    <circle cx="121" cy="139" r="9" fill="#ffaf71"/>
+    <text x="151" y="150" font-size="32" font-weight="600" letter-spacing="4.2" fill="#bef3e7">COMFYUI / APPLE SILICON</text>
+    <text x="103" y="333" font-size="140" font-weight="700" letter-spacing="-5" fill="#f4faf9">mflux <tspan fill="#72edc1">Runner</tspan></text>
+    <text x="110" y="435" font-size="59" font-weight="500" letter-spacing="-1.5" fill="#f1fbfa">FLUX <tspan fill="#72edc1">·</tspan> Z-Image <tspan fill="#72edc1">·</tspan> SeedVR2</text>
+    <text x="112" y="574" font-size="42" font-weight="400" letter-spacing="-.5" fill="#c0d9dc">Generate · Edit · Control · Upscale</text>
   </g>
 </svg>

@@ -19,13 +19,41 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "ComfyUI-mflux-Runner"
-RUNTIME = {"__init__.py", "catalog.py", "runner.py", "runtime.py", "worker.py"}
-NODES = {"RunnerKleinQ8", "RunnerDynamicLoRA", "RunnerGenerate", "RunnerEdit"}
+RUNTIME = {
+    "__init__.py", "runner.py", "runtime.py", "worker.py",
+    "comfy_nodes/composition.py", "comfy_nodes/edit.py",
+    "comfy_nodes/concept.py", "comfy_nodes/control.py", "comfy_nodes/union.py",
+    "comfy_nodes/execution.py", "comfy_nodes/upscale.py",
+    "comfy_nodes/__init__.py", "comfy_nodes/generation.py", "comfy_nodes/loaders.py",
+    "engine/__init__.py", "engine/catalog.py", "engine/exports.py", "engine/registry.py",
+    "engine/tasks/__init__.py", "engine/tasks/generation.py",
+    "engine/families/__init__.py", "engine/families/klein.py",
+    "engine/assets.py", "engine/tasks/concept.py", "engine/tasks/control.py",
+    "engine/tasks/depth.py", "engine/tasks/union.py",
+    "engine/families/depth_pro.py", "engine/families/flux_control.py",
+    "engine/adapters.py", "engine/families/lens.py",
+    "engine/tasks/edit.py", "engine/tasks/references.py",
+    "engine/tasks/options.py", "engine/tasks/upscale.py",
+    "engine/families/anima.py", "engine/families/iris.py", "engine/families/ming.py",
+    "engine/families/seedvr2.py",
+    "engine/families/boogu.py", "engine/families/ernie.py", "engine/families/fibo.py",
+    "engine/families/fibo2.py", "engine/families/flux.py", "engine/families/flux3.py",
+    "engine/families/ideogram.py", "engine/families/moss.py", "engine/families/qwen.py",
+    "engine/families/qwen21.py",
+    "engine/families/krea2.py", "engine/families/z_image.py",
+}
+LEGACY = {"RunnerKleinQ8", "RunnerLocalModel", "RunnerDynamicLoRA", "RunnerGenerate", "RunnerEdit"}
 REQUIRED = RUNTIME | {
+    "node_list.json",
+    "docs/MODELS.md", "docs/WORKFLOWS.md", "docs/WORKFLOWS.zh-CN.md",
     "pyproject.toml", "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md",
     "SECURITY.md", "VALIDATION.md", "requirements.txt", "requirements-macos.txt",
     "assets/icon.png", "assets/banner.png", "assets/workflow.png",
+    "extras/maps/Runner/depth_map.png", "extras/maps/Runner/pose_map.png",
     "docs/benchmarks/memory.png", "docs/benchmarks/memory-en.png",
+    "docs/benchmarks/m5-20261219.csv", "docs/benchmarks/m5-pose.png", "docs/benchmarks/m5-depth.png",
+    "docs/benchmarks/m5-resize.png", "docs/benchmarks/m5-concept.png", "docs/benchmarks/m5-inspect.png",
+    "docs/benchmarks/klein-20261220.csv", "docs/benchmarks/klein-groups-20261220.csv",
     "docs/benchmarks/camera-shop.txt", "extras/Runner-templates.json",
 }
 PRIVATE = re.compile(
@@ -42,6 +70,79 @@ FORBIDDEN = re.compile(
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_entrypoint(tree, declared):
+    """Match the bundled classes to the V3 list without importing ComfyUI in portable CI."""
+    imports = {
+        alias.asname or alias.name: (item.module, alias.name)
+        for item in tree.body if isinstance(item, ast.ImportFrom) and item.level == 1
+        for alias in item.names
+    }
+
+    def returned(body, name):
+        methods = [n for n in body if isinstance(n, ast.AsyncFunctionDef) and n.name == name]
+        require(len(methods) == 1, f"Expected a single async {name}")
+        values = [n.value for n in methods[0].body if isinstance(n, ast.Return)]
+        require(len(values) == 1, f"Expected a direct return in {name}")
+        return values[0]
+
+    entry = returned(tree.body, "comfy_entrypoint")
+    require(isinstance(entry, ast.Call) and isinstance(entry.func, ast.Name), "Expected a V3 extension")
+    classes = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == entry.func.id]
+    require(len(classes) == 1, "Missing V3 extension class")
+    nodes = returned(classes[0].body, "get_node_list")
+    require(isinstance(nodes, ast.List) and all(isinstance(n, ast.Name) for n in nodes.elts),
+            "Use an explicit list of V3 node classes")
+    selected = [imports.get(n.id) for n in nodes.elts]
+    require(len(selected) == len(declared) and set(selected) == set(declared),
+            "V3 get_node_list differs from the bundled node classes")
+
+
+def check_nodes(package):
+    """Keep the static Manager scan, explicit list and V3 extension in sync."""
+    def unique(pairs):
+        require(len(pairs) == len(dict(pairs)), "Duplicate Manager node ID")
+        return dict(pairs)
+
+    manifest = json.loads(package["node_list.json"], object_pairs_hook=unique)
+    require(isinstance(manifest, dict) and LEGACY <= manifest.keys(), "Missing Runner node IDs")
+    require(all(isinstance(name, str) and name.strip() for name in manifest.values()), "Missing node titles")
+    declarations = {}
+    classes = []
+    entrypoint = None
+    for name, data in package.items():
+        if not name.endswith(".py"):
+            continue
+        tree = ast.parse(data, filename=name)
+        if name == "__init__.py":
+            entrypoint = tree
+            for item in ast.walk(tree):
+                if isinstance(item, ast.Name) and isinstance(item.ctx, ast.Store):
+                    require(item.id != "NODE_CLASS_MAPPINGS", "Legacy registration would supersede V3")
+                if isinstance(item, ast.alias):
+                    require((item.asname or item.name) != "NODE_CLASS_MAPPINGS", "Legacy registration import")
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            if not any(getattr(base, "attr", None) == "ComfyNode" for base in node.bases):
+                continue
+            schemas = [call for method in node.body if isinstance(method, ast.FunctionDef)
+                       and method.name == "define_schema" for call in ast.walk(method)
+                       if isinstance(call, ast.Call) and getattr(call.func, "attr", None) == "Schema"]
+            require(len(schemas) == 1, f"Provide one static schema in {name}:{node.name}")
+            fields = {kw.arg: kw.value.value for kw in schemas[0].keywords
+                      if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str)}
+            key = fields.get("node_id")
+            require(key and fields.get("display_name"), f"Use a literal V3 ID and title in {name}:{node.name}")
+            require(key not in declarations, f"Duplicate V3 node ID {key}")
+            declarations[key] = fields["display_name"]
+            classes.append((name.removesuffix(".py").replace("/", "."), node.name))
+    require(declarations == manifest, "Manager node_list.json and V3 declarations differ")
+    if entrypoint is not None:
+        require(len(classes) == len(set(classes)), "Duplicate V3 class name within a module")
+        check_entrypoint(entrypoint, classes)
+    return set(declarations)
 
 
 def git(*args):
@@ -144,14 +245,16 @@ def validate(files):
     package = {k: v for k, v in files.items() if not spec.match_file(k)}
     require(not REQUIRED - package.keys(), f"Missing runtime files {sorted(REQUIRED - package.keys())}")
     extras = set()
-    for folder, count in (("example_workflows/", 8), ("extras/apps/", 7), ("extras/api/", 8)):
+    for folder, count in (("example_workflows/", 9), ("extras/apps/", 8), ("extras/api/", 9),
+                          ("extras/advanced/", 17)):
         names = [n for n in package if n.startswith(folder) and n.endswith(".json")]
         require(len(names) == count, f"Unexpected number of files in {folder}")
         extras.update(names)
     require(package.keys() == REQUIRED | extras, f"Review extra files {sorted(package.keys() - REQUIRED - extras)}")
     types = set()
     canvases = [json.loads(package[k]) for k in extras if not k.startswith("extras/api/")]
-    canvases.extend(json.loads(t["data"]) for t in json.loads(package["extras/Runner-templates.json"])["templates"])
+    canvases.extend(json.loads(t["data"])
+                    for t in json.loads(package["extras/Runner-templates.json"])["templates"])
     for graph in canvases:
         for node in graph["nodes"]:
             if not node["type"].startswith("Runner"):
@@ -160,7 +263,8 @@ def validate(files):
             require(props.get("cnr_id") == project["name"] and props.get("ver") == version,
                     "A workflow contains stale Registry metadata")
             types.add(node["type"])
-    require(types == NODES, "Unexpected V3 node IDs")
+    registered = check_nodes(package)
+    require(types == registered, "The examples should cover every V3 node ID")
     check_docs(files)
     check_docs(package)
     check_ci(files)
@@ -199,7 +303,7 @@ def main():
     version, package = validate(files)
     stem = artifact_stem(version, args.rc)
     stamp = time.gmtime(int(git("show", "-s", "--format=%ct", "HEAD")))[:6]
-    print(f"{version} · {len(files)} source files · {len(package)} package files · 4 V3 node IDs")
+    print(f"{version} · {len(files)} source files · {len(package)} package files · {len(json.loads(package['node_list.json']))} V3 node IDs")
     if args.output:
         require(not git("diff", "HEAD", "--name-only"), "Commit the accepted source before packaging")
         args.output.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,301 @@
+{
+  "id": "5832a2c5-bca6-5ec6-ba6b-3480bc610964",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "RunnerLocalModel",
+      "pos": [
+        40,
+        55
+      ],
+      "size": [
+        460,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RunnerLocalModel",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "title": "Local model · dev-controlnet-upscaler",
+      "widgets_values": [
+        "dev-controlnet-upscaler-mflux-q4"
+      ],
+      "widgets_values_named": {
+        "model": "dev-controlnet-upscaler-mflux-q4"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        225
+      ],
+      "size": [
+        460,
+        325
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "title": "Source image",
+      "widgets_values": [
+        "Runner/scene.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "Runner/scene.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "RunnerControlUpscale",
+      "pos": [
+        575,
+        55
+      ],
+      "size": [
+        460,
+        550
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 1
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "guidance",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "guidance"
+          }
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "strength"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RunnerControlUpscale",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "title": "Dev · Choose output size",
+      "widgets_values": [
+        "A row of fishing boats in the harbor.",
+        1536,
+        1024,
+        0,
+        20261217,
+        "fixed",
+        -1.0,
+        1
+      ],
+      "widgets_values_named": {
+        "prompt": "A row of fishing boats in the harbor.",
+        "width": 1536,
+        "height": 1024,
+        "steps": 0,
+        "seed": 20261217,
+        "control_after_generate": "fixed",
+        "guidance": -1.0,
+        "strength": 1
+      }
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [
+        1110,
+        55
+      ],
+      "size": [
+        460,
+        360
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "title": "Result",
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      7,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.77,
+      "offset": [
+        35,
+        45
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "RunnerKleinQ8": "Klein 4B · Local Q8",
+  "RunnerLocalModel": "Local Model · mflux",
+  "RunnerDynamicLoRA": "Dynamic LoRA",
+  "RunnerGenerate": "Generate · Text or Image",
+  "RunnerEdit": "Klein · Edit",
+  "RunnerGenerateAdvanced": "Generate · Advanced",
+  "RunnerSeedVR2": "SeedVR2 · Upscale",
+  "RunnerReference": "Reference · Append",
+  "RunnerEditAdvanced": "Edit · References & Mask",
+  "RunnerFill": "FLUX.1 · Fill",
+  "RunnerRedux": "FLUX.1 · Redux",
+  "RunnerInContext": "FLUX.1 · In-Context",
+  "RunnerTryOn": "FLUX.1 · CatVTON",
+  "RunnerControl": "ControlNet · Canny / Qwen",
+  "RunnerControlUpscale": "FLUX.1 · Control Upscale",
+  "RunnerDepthControl": "Depth Control · FLUX.1 / Krea 2",
+  "RunnerDepthPro": "Depth Pro · Depth Map",
+  "RunnerControlImage": "Control Image · Append",
+  "RunnerUnion": "Z-Image Turbo · Union",
+  "RunnerConcept": "FLUX.1 · Concept Attention"
+}

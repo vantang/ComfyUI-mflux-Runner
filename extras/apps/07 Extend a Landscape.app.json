@@ -277,7 +277,7 @@
       "properties": {
         "Node name for S&R": "RunnerKleinQ8",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -324,7 +324,7 @@
       "properties": {
         "Node name for S&R": "RunnerGenerate",
         "cnr_id": "mflux-runner",
-        "ver": "0.1.0"
+        "ver": "0.2.0"
       },
       "inputs": [
         {
@@ -674,7 +674,7 @@
           "9ed33db0-85aa-484d-bb65-7b5421d44a85:2:image_strength",
           "image_strength",
           {
-            "description": "Higher values preserve more of the source"
+            "description": "Raise to keep more of the input"
           }
         ],
         [

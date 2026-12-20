@@ -25,13 +25,13 @@ class DemoCapture(unittest.TestCase):
                 images=[],
                 edit=False,
                 model=graph["1"]["inputs"]["model"],
-                scale=graph["3"]["inputs"]["scale"],
             )
             for lora, color, x in (
                 (graph["3"]["inputs"]["lora"], "blue", 1032),
                 ("", "red", 0),
             ):
-                (root / "job.json").write_text(json.dumps(dict(job, lora=lora)))
+                adapters = [(lora, 0.4)] if lora else []
+                (root / "job.json").write_text(json.dumps(dict(job, adapters=adapters)))
                 case = demo.prepare(root)
                 img = Image.new("RGB", (1024, 1024), color)
                 img.save(root / "out.png")

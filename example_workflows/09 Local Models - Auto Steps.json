@@ -1,0 +1,375 @@
+{
+  "id": "46a162c5-50a8-5164-a759-2c05d118323f",
+  "revision": 0,
+  "last_node_id": 22,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "RunnerLocalModel",
+      "pos": [
+        34,
+        70
+      ],
+      "size": [
+        450,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerLocalModel",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "FLUX.2-klein-4B-Q8"
+      ],
+      "widgets_values_named": {
+        "model": "FLUX.2-klein-4B-Q8"
+      },
+      "title": "Local model · use stored precision"
+    },
+    {
+      "id": 2,
+      "type": "RunnerGenerate",
+      "pos": [
+        584,
+        70
+      ],
+      "size": [
+        500,
+        390
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerGenerate",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 1
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "image_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "image_strength"
+          }
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "A woman in a yellow raincoat waits beside a green bicycle at a ferry terminal. A boat approaches in the distance. Cloudy afternoon.",
+        1024,
+        1024,
+        0,
+        42,
+        "fixed",
+        0.3
+      ],
+      "widgets_values_named": {
+        "prompt": "A woman in a yellow raincoat waits beside a green bicycle at a ferry terminal. A boat approaches in the distance. Cloudy afternoon.",
+        "width": 1024,
+        "height": 1024,
+        "steps": 0,
+        "seed": 42,
+        "image_strength": 0.3,
+        "control_after_generate": "fixed"
+      },
+      "title": "Generate · 0 steps selects model defaults"
+    },
+    {
+      "id": 22,
+      "type": "SaveImage",
+      "pos": [
+        1280,
+        70
+      ],
+      "size": [
+        470,
+        540
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "Runner/09"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Runner/09"
+      },
+      "title": "Save image"
+    },
+    {
+      "id": 3,
+      "type": "RunnerDynamicLoRA",
+      "pos": [
+        34,
+        224
+      ],
+      "size": [
+        370,
+        106
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RunnerDynamicLoRA",
+        "cnr_id": "mflux-runner",
+        "ver": "0.2.0"
+      },
+      "inputs": [
+        {
+          "name": "pipeline",
+          "type": "MFLUX_RUNNER_Q8",
+          "link": 3
+        },
+        {
+          "name": "lora",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "lora"
+          }
+        },
+        {
+          "name": "scale",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "scale"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MFLUX_RUNNER_Q8",
+          "type": "MFLUX_RUNNER_Q8",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "[none]",
+        1.0
+      ],
+      "widgets_values_named": {
+        "lora": "[none]",
+        "scale": 1.0
+      },
+      "title": "Optional dynamic LoRA",
+      "color": "#225348",
+      "bgcolor": "#162f2d"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      2,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ],
+    [
+      2,
+      2,
+      0,
+      22,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      1,
+      0,
+      3,
+      0,
+      "MFLUX_RUNNER_Q8"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "definitions": {
+    "subgraphs": []
+  },
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        100,
+        70
+      ]
+    },
+    "frontendVersion": "1.61.21",
+    "linearMode": false,
+    "linearData": {
+      "inputs": [
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:1:model",
+          "model",
+          {
+            "description": "Use a complete mflux export"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:2:prompt",
+          "prompt",
+          {
+            "description": "Describe the subject and setting"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:2:width",
+          "width",
+          {
+            "description": "Use multiples of 16"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:2:height",
+          "height",
+          {
+            "description": "Use multiples of 16"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:2:steps",
+          "steps",
+          {
+            "description": "Use 0 for the model default"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:2:seed",
+          "seed",
+          {
+            "description": "Keep fixed for comparisons"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:3:lora",
+          "lora",
+          {
+            "description": "Use a matching LoRA or [none]"
+          }
+        ],
+        [
+          "46a162c5-50a8-5164-a759-2c05d118323f:3:scale",
+          "scale",
+          {
+            "description": "Dynamic LoRA strength"
+          }
+        ]
+      ],
+      "outputs": [
+        "22"
+      ]
+    }
+  }
+}

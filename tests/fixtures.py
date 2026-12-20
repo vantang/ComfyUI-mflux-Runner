@@ -21,3 +21,12 @@ def model_at(root: Path, name=MODEL, bits=8):
             "weight_map": {"dummy": "weights.safetensors"},
         }))
     return model
+
+
+def krea_at(root: Path, bits=6):
+    """mflux-save puts Krea 2's transformer shards at the model root."""
+    model = model_at(root, f"krea-2-turbo-mflux-q{bits}", bits)
+    for entry in (model / "transformer").iterdir():
+        entry.rename(model / entry.name)
+    (model / "transformer").rmdir()
+    return model

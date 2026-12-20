@@ -6,8 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import catalog
 import runtime
+from engine import catalog
+from engine.exports import INDEX
 from fixtures import MODEL, NIJI, model_at
 
 
@@ -38,8 +39,8 @@ class Discovery(unittest.TestCase):
         model_at(self.registered, "Klein-4B-Q4", bits=4)
         model_at(self.registered, "Klein-14B-Q8")
         model_at(self.registered, "Klein-4B-Base-Q8")
-        model_at(self.registered, "Klein-4B-bad-index")
-        index = self.registered / "Klein-4B-bad-index/transformer" / catalog.INDEX
+        model_at(self.registered, "Klein-4B-mflux-q8")
+        index = self.registered / "Klein-4B-mflux-q8/transformer" / INDEX
         for malformed in ("{", "[]", '{"metadata":"8"}'):
             index.write_text(malformed)
             self.assertEqual(catalog.choices(self.paths, "mlx"), {})
@@ -54,7 +55,7 @@ class Discovery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, item):
                 catalog.select(self.paths, "mlx", MODEL)
             (model / item).touch()
-        index = model / "transformer" / catalog.INDEX
+        index = model / "transformer" / INDEX
         for invalid in ({}, {"k": 123}, {"k": "../other.safetensors"}, {"k": "/bad.safetensors"}):
             index.write_text(json.dumps({"metadata": {"quantization_level": 8}, "weight_map": invalid}))
             with self.assertRaises(ValueError):
@@ -93,5 +94,11 @@ class Readiness(unittest.TestCase):
             self.assertIsNone(runtime.runtime_error())
 
     def test_non_native_python(self):
-        with patch.object(runtime.platform, "machine", return_value="x86_64"):
-            self.assertIn("Apple Silicon", runtime.runtime_error())
+        for platform, arch in (("darwin", "x86_64"), ("linux", "arm64"), ("win32", "arm64")):
+            with self.subTest(platform=platform, arch=arch), patch.object(
+                runtime.sys, "platform", platform
+            ), patch.object(runtime.platform, "machine", return_value=arch), patch.object(
+                runtime.metadata, "version"
+            ) as version:
+                self.assertIn("Apple Silicon", runtime.runtime_error())
+                version.assert_not_called()

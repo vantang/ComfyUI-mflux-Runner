@@ -6,7 +6,10 @@ tests/
 .gitignore
 .comfyignore
 CONTRIBUTING.md
+docs/ARCHITECTURE.md
 docs/RELEASE.md
+docs/REGISTRY.md
+docs/ROADMAP.md
 assets/source/
 AGENTS.md
 .local/

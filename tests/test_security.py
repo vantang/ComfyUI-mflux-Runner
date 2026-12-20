@@ -8,14 +8,18 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import runner
 import worker
+from engine import REGISTRY
 
 
 class WorkerGuards(unittest.TestCase):
     def test_offline_policy_without_opening_sockets(self):
+        for event in ("urllib.Request", "socket.getaddrinfo"):
+            with self.assertRaisesRegex(RuntimeError, "Local inference"):
+                worker.offline(event, ())
         for family in (socket.AF_INET, socket.AF_INET6):
             with self.assertRaisesRegex(RuntimeError, "Local inference"):
                 worker.offline("socket.connect", (SimpleNamespace(family=family), None))
@@ -24,19 +28,24 @@ class WorkerGuards(unittest.TestCase):
     def test_cli_contract_and_untrusted_prompt(self):
         prompt = '--low-ram --output /tmp/file\n"$(echo hello)"; $HOME'
         job = dict(
-            model="/local/model", lora="/local/a b.safetensors", scale=1.0,
-            edit=False, seed=1, prompt=prompt, images=[], steps=4, width=1024, height=1024,
+            model="/local/model", adapters=[("/local/a b.safetensors", 1.0)],
+            base_model="flux2-klein-4b", bits=8,
+            task="generate", seed=1, prompt=prompt, images=[], steps=4, width=1024, height=1024,
         )
-        argv = worker.arguments(job)
+        _, argv = REGISTRY.invocation(job)
         self.assertEqual(argv[argv.index("--output") + 1], "out.png")
         self.assertIn("--prompt=" + prompt, argv)
         self.assertIn("--no-bake-lora", argv)
-        for key, value in {"--model": job["model"], "--lora": job["lora"],
+        for key, value in {"--model": job["model"], "--lora": job["adapters"][0][0],
                            "--guidance": "1.0", "--quantize": "8",
                            "--mlx-cache-limit-gb": "2.5"}.items():
             self.assertEqual(argv[argv.index(key) + 1], value)
         self.assertNotIn("--low-ram", argv)
-        self.assertNotIn("--lora", worker.arguments(dict(job, lora="")))
+        self.assertNotIn("--lora", REGISTRY.invocation(dict(job, adapters=[]))[1])
+        job["adapters"].append(("/local/b.safetensors", -0.3))
+        _, argv = REGISTRY.invocation(job)
+        self.assertEqual(argv[-7:], ["--lora", "/local/a b.safetensors", "1.0",
+                                    "--lora", "/local/b.safetensors", "-0.3", "--no-bake-lora"])
 
     def test_fixed_process_boundary(self):
         with patch.object(runner.subprocess, "Popen") as popen:
@@ -48,6 +57,10 @@ class WorkerGuards(unittest.TestCase):
         self.assertEqual(options["stdin"], runner.subprocess.DEVNULL)
         self.assertEqual(options["env"]["HF_HUB_OFFLINE"], "1")
         self.assertEqual(options["env"]["TRANSFORMERS_OFFLINE"], "1")
+        self.assertEqual(options["env"]["TORCH_FORCE_WEIGHTS_ONLY_LOAD"], "1")
+        for key, path in (("HF_HUB_CACHE", "hub"), ("HF_HOME", "hf"), ("MFLUX_CACHE_DIR", "mflux-cache"),
+                          ("MPLCONFIGDIR", "matplotlib")):
+            self.assertEqual(Path(options["env"][key]), Path.cwd() / path)
 
 
 class Isolation(unittest.TestCase):
@@ -103,6 +116,28 @@ Image.new('RGB',(2,2)).save('out.png')
             with self.assertRaises(InterruptedError):
                 self.run_mock(check=cancel)
             launch.assert_not_called()
+
+    def test_darwin_exit_race_does_not_hide_cancellation(self):
+        # A dead but unreaped group leader may return EPERM before waitpid.
+        for signals in ([PermissionError(), ProcessLookupError()],
+                        [None, PermissionError(), ProcessLookupError()]):
+            proc = Mock(pid=123, poll=Mock(return_value=0), wait=Mock(return_value=0))
+            with patch.object(runner.sys, "platform", "darwin"), patch.object(
+                runner.os, "killpg", side_effect=signals
+            ) as send:
+                runner.stop(proc)
+            proc.wait.assert_called()
+            self.assertEqual(send.call_args.args, (proc.pid, 0))
+
+    def test_darwin_keeps_real_group_permission_errors(self):
+        for waiting, probe in ((False, None), (False, PermissionError()), (True, None)):
+            proc = Mock(pid=123)
+            if waiting:
+                proc.wait.side_effect = runner.subprocess.TimeoutExpired("worker", 0.1)
+            with patch.object(runner.sys, "platform", "darwin"), patch.object(
+                runner.os, "killpg", side_effect=[PermissionError(), probe]
+            ), self.assertRaises(PermissionError):
+                runner.stop(proc)
 
     def test_log_progress_is_bounded(self):
         log = self.root / "log"
