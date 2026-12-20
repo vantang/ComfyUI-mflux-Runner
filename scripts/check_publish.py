@@ -7,13 +7,19 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY = "vantang/ComfyUI-mflux-Runner"
+RELEASE = "release-mflux-runner"
 
 
-def verify(env, head, project):
+def verify(env, head, project, *, github=False):
+    if project["name"] != "mflux-runner" or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", project["version"]):
+        raise ValueError("Expected a stable Runner release")
+    allowed = {"preview", RELEASE} if github else {"publish-mflux-runner"}
+    if env.get("CONFIRMATION") not in allowed:
+        raise ValueError("Release guard failed for CONFIRMATION")
     expected = {
         "GITHUB_EVENT_NAME": "workflow_dispatch",
-        "GITHUB_REPOSITORY": "vantang/ComfyUI-mflux-Runner",
-        "CONFIRMATION": f"publish-{project['name']}",
+        "GITHUB_REPOSITORY": REPOSITORY,
         "GITHUB_REF": f"refs/tags/v{project['version']}",
         "GITHUB_SHA": head,
         "APPROVED_SHA": head,
@@ -25,8 +31,13 @@ def verify(env, head, project):
             raise ValueError(f"Release guard failed for {key}")
 
 
-if __name__ == "__main__":
+def verify_checkout(*, github=False):
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    verify(os.environ, commit, metadata["project"])
+    verify(os.environ, commit, metadata["project"], github=github)
     print("Manual request, version, tag, repository and approved commit agree.")
+    return "v" + metadata["project"]["version"], commit
+
+
+if __name__ == "__main__":
+    verify_checkout()

@@ -51,7 +51,7 @@ Set `BROWSER_CHANNEL=chrome` to use a local Chrome installation. To capture the 
 - Stage the intended files, then run `python -B scripts/check_release.py`. The command checks the tracked source, publication rules and every ZIP member in memory. Only a clean local commit can write packaged deliverables.
 - Keep performance claims tied to the measured revision, settings and timing boundary. Report stopped runs. Label browser, mock and inference checks separately.
 
-See the [release checklist](docs/RELEASE.md) for the independent GitHub, Registry, extraction and Manager checks.
+Before cutting a new tag, follow the [release checklist](docs/RELEASE.md). The manual [GitHub workflow](.github/workflows/release.yml) defaults to a preview. The [Registry workflow](.github/workflows/publish.yml) requires a separate dispatch and protected environment approval.
 
 ## Migrate a legacy Klein export
 

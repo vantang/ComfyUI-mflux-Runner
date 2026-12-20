@@ -193,7 +193,41 @@ def check_docs(files):
                 require(unquote(link.fragment) in anchors, f"Broken heading link in {name} -> {href}")
 
 
+def check_github_release(files):
+    path = ".github/workflows/release.yml"
+    require(path in files, "Missing manual GitHub release workflow")
+    workflow = yaml.load(files[path], Loader=yaml.BaseLoader)
+    require(set(workflow["on"]) == {"workflow_dispatch"}, "GitHub releases must be manual")
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    require(inputs["confirmation"]["default"] == "preview" and inputs["approved_sha"]["required"] == "true",
+            "Default to preview with an approved commit")
+    require(workflow["permissions"] == {"contents": "read"} and "secrets." not in str(workflow),
+            "The GitHub workflow must not need stored credentials")
+    jobs = workflow["jobs"]
+    require(set(jobs) == {"build", "release"} and "permissions" not in jobs["build"], "Build must be read-only")
+    release = jobs["release"]
+    require(release["needs"] == "build" and release["permissions"] == {"contents": "write"},
+            "Only the gated release job may write")
+    require(" ".join(release.get("if", "").split()) == (
+        "${{ inputs.confirmation == 'release-mflux-runner' && github.repository == 'vantang/ComfyUI-mflux-Runner' "
+        "&& github.ref_type == 'tag' && github.sha == inputs.approved_sha }}"), "Missing release confirmation")
+    for job in jobs.values():
+        checkout = job["steps"][0]["with"]
+        require(checkout["ref"] == "${{ github.sha }}" and checkout["persist-credentials"] == "false",
+                "Check out the approved SHA without saving credentials")
+        for step in job["steps"]:
+            if "uses" in step:
+                require(re.fullmatch(r"actions/[\w-]+@[0-9a-f]{40}", step["uses"]), "Pin official actions by SHA")
+    handoff = release["steps"][-2]["with"]
+    require(handoff["artifact-ids"] == "${{ needs.build.outputs.artifact_id }}" and handoff["digest-mismatch"] == "error",
+            "Use the verified artifact from this run")
+    require(release["steps"][-1]["env"] == {
+        "GH_TOKEN": "${{ github.token }}", "EXPECTED_DIGEST": "${{ needs.build.outputs.digest }}",
+    }, "Release must recheck the installer against the build digest")
+
+
 def check_ci(files):
+    check_github_release(files)
     ci = yaml.load(files[".github/workflows/test.yml"], Loader=yaml.BaseLoader)
     publish = yaml.load(files[".github/workflows/publish.yml"], Loader=yaml.BaseLoader)
     require("pull_request" in ci["on"] and "push" in ci["on"], "Missing CI triggers")
