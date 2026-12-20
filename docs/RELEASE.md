@@ -33,6 +33,16 @@ Runner's original code is offered under [MIT](../LICENSE). Installed mflux 0.24.
 5. Record real inference separately from simulated coverage. Confirm the owner has accepted the candidate before public release.
 6. Check the Registry projection for both the pack and the version. v0.2.0 expects `supported_os = ["MacOS"]` and `supported_accelerators = []`. Keep the Apple Silicon requirement visible on the card. Run the [Metal restoration checks](REGISTRY.md) before reintroducing the GPU tag.
 
+## Read-only rehearsal before tagging
+
+Use [release.yml](../.github/workflows/release.yml) on `main` with the full reviewed commit ID in `APPROVED_SHA`. The workflow checks the SHA against the checkout and runs only the read-only build for this ref. It stages the installer, its checksum and preview notes linked to that commit. The ZIP keeps its versioned filename. It can differ from an older release with the same version because ZIP timestamps come from the commit.
+
+```sh
+gh workflow run release.yml --ref main -f approved_sha="${APPROVED_SHA:?Set the reviewed commit first}" -f confirmation=preview
+```
+
+Verify that the build succeeded and the release job was skipped. Download the run artifact and check `SHA256SUMS`. Neither public release nor Registry submission is permitted from `main`.
+
 ## GitHub Release after explicit approval
 
 - [ ] Before tagging, confirm that [release.yml](../.github/workflows/release.yml) is on the default branch and in the accepted revision. [Manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) needs both. A push, a merge or a new tag by itself only runs tests.

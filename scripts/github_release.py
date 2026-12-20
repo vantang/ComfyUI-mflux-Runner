@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .check_publish import RELEASE, REPOSITORY, ROOT, verify_checkout
+from .check_publish import MAIN, RELEASE, REPOSITORY, ROOT, verify_checkout
 
 
 def installer(tag):
@@ -20,13 +20,14 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def notes(tag, log, digest):
+def notes(tag, log, digest, *, preview_sha=None):
     sections = re.split(r"^## ([^\n]+)$", log, flags=re.MULTILINE)
     versions = [heading.split()[0] for heading in sections[1::2]]
     version = tag.removeprefix("v")
     if versions.count(version) != 1 or versions[0] != version or not sections[2].strip():
         raise ValueError(f"Expected one nonempty leading changelog section for {tag}")
     base = f"https://github.com/{REPOSITORY}"
+    ref = preview_sha or tag
 
     def link(match):
         href = match.group(1)
@@ -35,19 +36,21 @@ def notes(tag, log, digest):
             return match.group()
         path = target.path or "CHANGELOG.md"
         kind = "tree" if (ROOT / path).is_dir() else "blob"
-        return f"]({base}/{kind}/{tag}/{target._replace(path=path).geturl()})"
+        return f"]({base}/{kind}/{ref}/{target._replace(path=path).geturl()})"
 
     changes = re.sub(r"\]\(([^)\s]+)\)", link, sections[2].strip())
+    if preview_sha:
+        changes = f"**Preview from main at `{preview_sha}`. For testing only.**\n\n{changes}"
     return (
         f"{changes}\n\n"
         f"Download **{installer(tag)}** and verify it with **SHA256SUMS**.\n\n"
-        f"[Installation]({base}/blob/{tag}/README.md) · "
-        f"[中文说明]({base}/blob/{tag}/README.zh-CN.md)\n\n"
+        f"[Installation]({base}/blob/{ref}/README.md) · "
+        f"[中文说明]({base}/blob/{ref}/README.zh-CN.md)\n\n"
         f"SHA-256 `{digest}`\n"
     )
 
 
-def stage(folder: Path, tag, head, log):
+def stage(folder: Path, tag, head, log, *, main_preview=False):
     """Leave source and Registry preview archives in the read-only build job."""
     archive = folder / installer(tag)
     if (folder / "COMMIT").read_text().strip() != head:
@@ -57,7 +60,7 @@ def stage(folder: Path, tag, head, log):
     listed = (folder / "SHA256SUMS").read_text().splitlines()
     if [entry for entry in listed if entry.endswith("  " + archive.name)] != [line]:
         raise ValueError("Installation archive failed its build checksum")
-    body = notes(tag, log, digest)
+    body = notes(tag, log, digest, preview_sha=head if main_preview else None)
     out = folder / "github"
     out.mkdir()
     (out / archive.name).write_bytes(archive.read_bytes())
@@ -144,7 +147,7 @@ def main():
     if args.command == "publish":
         publish(args.folder, tag, head, log)
     else:
-        out = stage(args.folder, tag, head, log)
+        out = stage(args.folder, tag, head, log, main_preview=os.environ["GITHUB_REF"] == MAIN)
         digest = sha256(out / installer(tag))
         print(f"{installer(tag)} SHA-256 {digest}")
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

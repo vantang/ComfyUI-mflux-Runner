@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "vantang/ComfyUI-mflux-Runner"
 RELEASE = "release-mflux-runner"
+MAIN = "refs/heads/main"
 
 
 def verify(env, head, project, *, github=False):
@@ -17,10 +18,11 @@ def verify(env, head, project, *, github=False):
     allowed = {"preview", RELEASE} if github else {"publish-mflux-runner"}
     if env.get("CONFIRMATION") not in allowed:
         raise ValueError("Release guard failed for CONFIRMATION")
+    main_preview = github and env.get("CONFIRMATION") == "preview" and env.get("GITHUB_REF") == MAIN
     expected = {
         "GITHUB_EVENT_NAME": "workflow_dispatch",
         "GITHUB_REPOSITORY": REPOSITORY,
-        "GITHUB_REF": f"refs/tags/v{project['version']}",
+        "GITHUB_REF": MAIN if main_preview else f"refs/tags/v{project['version']}",
         "GITHUB_SHA": head,
         "APPROVED_SHA": head,
     }
@@ -35,7 +37,7 @@ def verify_checkout(*, github=False):
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     verify(os.environ, commit, metadata["project"], github=github)
-    print("Manual request, version, tag, repository and approved commit agree.")
+    print("Manual request, version, ref, repository and approved commit agree.")
     return "v" + metadata["project"]["version"], commit
 
 

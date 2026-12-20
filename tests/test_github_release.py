@@ -52,6 +52,16 @@ class GitHubRelease(unittest.TestCase):
         self.assertIn(self.digest, notes)
         self.assertNotIn("Old", notes)
 
+    def test_main_preview_keeps_the_installer_and_uses_commit_links(self):
+        out = github_release.stage(self.folder, TAG, SHA, self.log, main_preview=True)
+        self.assertEqual((out / ZIP).read_bytes(), self.payload)
+        self.assertEqual((out / "SHA256SUMS").read_text(), self.line)
+        notes = (out / "release.md").read_text()
+        self.assertIn("Preview", notes)
+        self.assertIn(f"/blob/{SHA}/docs/MODELS.md", notes)
+        self.assertIn(f"/blob/{SHA}/README.md", notes)
+        self.assertNotIn(f"/blob/{TAG}/", notes)
+
     def test_wrong_commit_or_modified_build_cannot_be_staged(self):
         for name in ("COMMIT", ZIP, "SHA256SUMS"):
             with self.subTest(name=name):
@@ -148,6 +158,19 @@ class GitHubRelease(unittest.TestCase):
 
 
 class DispatchGuard(unittest.TestCase):
+    def test_main_allows_only_an_exact_read_only_preview(self):
+        preview = dict(ENV, CONFIRMATION="preview", GITHUB_REF="refs/heads/main")
+        check_publish.verify(preview, SHA, PROJECT, github=True)
+        for key, value in (("GITHUB_REF", "refs/heads/feature"), ("GITHUB_REF", "refs/tags/v0.2.0"),
+                           ("CONFIRMATION", "release-mflux-runner"), ("GITHUB_EVENT_NAME", "push"),
+                           ("GITHUB_REPOSITORY", "other/repo"), ("GITHUB_SHA", "b" * 40),
+                           ("APPROVED_SHA", "b" * 40), ("APPROVED_SHA", SHA[:7])):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_publish.verify(dict(preview, **{key: value}), SHA, PROJECT, github=True)
+        for confirmation in ("preview", "publish-mflux-runner"):
+            with self.assertRaises(ValueError):
+                check_publish.verify(dict(preview, CONFIRMATION=confirmation), SHA, PROJECT)
+
     def test_github_and_registry_confirmations_are_not_interchangeable(self):
         check_publish.verify(ENV, SHA, PROJECT, github=True)
         check_publish.verify(dict(ENV, CONFIRMATION="preview"), SHA, PROJECT, github=True)

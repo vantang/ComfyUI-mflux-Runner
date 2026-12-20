@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       approved_sha:
-        description: Full 40-character commit SHA at the approved version tag
+        description: Full 40-character commit SHA on main (preview only) or at the approved version tag
         required: true
         type: string
       confirmation:
