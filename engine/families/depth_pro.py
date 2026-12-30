@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from ..paths import checked
 from ..registry import Model
 from ..tasks.depth import DepthMap
 
@@ -17,8 +18,7 @@ class DepthExport:
         return 0
 
     def validate(self, folder, bits):
-        if not (folder / "depth_pro.pt").is_file():
-            raise ValueError("Missing local depth_pro.pt.")
+        checked(folder.parent, folder / "depth_pro.pt")
 
 
 MODELS = (Model("depth-pro", "Depth Pro", "^depth-pro$", 1, (DepthMap(),), DepthExport()),)

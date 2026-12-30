@@ -57,9 +57,10 @@ class Union(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, controls, **settings):
+    def execute(cls, pipeline, controls, *, prompt, width, height, steps, seed, strength):
         if not isinstance(controls, Stack):
             raise ValueError("Connect Runner Control Image · Append.")
         result = execute_job("union", pipeline, list(map(rgb, controls.images)),
-                             controls=controls.controls, **settings)
+                             prompt=prompt, width=width, height=height, steps=steps, seed=seed,
+                             strength=strength, controls=controls.controls)
         return io.NodeOutput(as_image(result))

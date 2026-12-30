@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from .paths import checked, open_regular
+
 INDEX = "model.safetensors.index.json"
 MANIFEST = "mflux_model.json"
 BITS = (3, 4, 5, 6, 8)
@@ -20,9 +22,10 @@ class Layout(Protocol):
     def validate(self, folder: Path, bits: int) -> None: ...
 
 
-def read_index(path):
+def read_index(folder, path):
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        with open_regular(checked(folder.parent, path)) as stream:
+            data = json.load(stream)
     except (OSError, ValueError, RecursionError):
         return {}
     return data if isinstance(data, dict) else {}
@@ -43,7 +46,7 @@ def _level(meta):
 
 def _check_shards(folder, directory, bits):
     path = directory / INDEX
-    index = read_index(path)
+    index = read_index(folder, path)
     weights = index.get("weight_map")
     label = path.relative_to(folder)
     if not isinstance(weights, dict) or not weights:
@@ -78,7 +81,7 @@ class IndexedExport:
     transformer: Callable[[Path], Path] = transformer_dir
 
     def precision(self, folder, manifest):
-        meta = read_index(self.transformer(folder) / INDEX).get("metadata")
+        meta = read_index(folder, self.transformer(folder) / INDEX).get("metadata")
         level = _level(meta)
         if level not in {str(i) for i in self.bits}:
             raise ValueError("Expected indexed mflux weights at a supported precision.")

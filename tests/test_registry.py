@@ -55,7 +55,7 @@ class ExtensionContract(unittest.TestCase):
         self.registry = Registry((*REGISTRY.models, self.example))
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
+        root = Path(tmp.name).resolve()
         ctx = patch.object(Path, "home", return_value=root)
         ctx.start()
         self.addCleanup(ctx.stop)

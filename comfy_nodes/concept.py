@@ -29,10 +29,12 @@ class Concept(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, mode, image_strength, image=None, **settings):
+    def execute(cls, pipeline, mode, image_strength, image=None, *, prompt, width, height, steps,
+                seed, guidance, concept, layers, timesteps):
         task = "concept_image" if mode == "analyze" else "concept"
         inputs = [] if image is None else [rgb(image)]
-        if task == "concept" and inputs:
-            settings["image_strength"] = image_strength
-        result, heatmap = execute_job(task, pipeline, inputs, **settings)
+        options = {"image_strength": image_strength} if task == "concept" and inputs else {}
+        result, heatmap = execute_job(task, pipeline, inputs, prompt=prompt, width=width, height=height,
+                                      steps=steps, seed=seed, guidance=guidance, concept=concept,
+                                      layers=layers, timesteps=timesteps, **options)
         return io.NodeOutput(as_image(result), as_image(heatmap))

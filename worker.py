@@ -1,7 +1,6 @@
 """Fixed entry point for one isolated inference. Never add job paths to sys.path."""
 
 import importlib.util
-import json
 import socket
 import sys
 from pathlib import Path
@@ -28,7 +27,7 @@ def _load_engine():
 def main():
     sys.addaudithook(offline)
     engine = _load_engine()
-    job = json.loads(Path("job.json").read_text())
+    job = engine.read_job(Path.cwd())
     load_cli, sys.argv = engine.REGISTRY.invocation(job)
     engine.REGISTRY.prepare_worker(job, Path.cwd())
     try:

@@ -273,7 +273,9 @@ Image.new("RGBA" if j["adapters"] else "RGB",(j["width"],j["height"]),color).sav
     class Measured(subprocess.Popen):
         def __init__(self, *a, **kw):
             if not real:
-                self.job = json.loads((Path(kw["cwd"]) / "job.json").read_text())
+                # Mock only inference. Check every packaged workflow with the
+                # same request and filesystem validation as the real worker.
+                self.job = extension.engine.read_job(Path(kw["cwd"]))
             if args.demo:
                 self.work = Path(kw["cwd"])
             if args.demo and stats:

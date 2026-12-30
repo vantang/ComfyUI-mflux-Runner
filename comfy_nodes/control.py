@@ -30,15 +30,17 @@ class Control(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, control_image=None, source=None, mask=None, **settings):
+    def execute(cls, pipeline, control_image=None, source=None, mask=None, *,
+                prompt, width, height, steps, seed, guidance, negative_prompt, strength):
         if (source is None) != (mask is None):
             raise ValueError("Connect both source and mask for Qwen 2.1 inpainting.")
         images = [rgb(control_image)] if control_image is not None else []
         if source is not None:
             image = rgb(source)
             images.extend((image, mask_image(mask, image.size)))
-        result = execute_job("control", pipeline, images, has_control=control_image is not None,
-                             has_source=source is not None, **settings)
+        result = execute_job("control", pipeline, images, prompt=prompt, width=width, height=height,
+                             steps=steps, seed=seed, guidance=guidance, negative_prompt=negative_prompt,
+                             strength=strength, has_control=control_image is not None, has_source=source is not None)
         return with_mask(result)
 
 
@@ -55,8 +57,10 @@ class ControlUpscale(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, image, **settings):
-        return io.NodeOutput(as_image(execute_job("control_upscale", pipeline, [rgb(image)], **settings)))
+    def execute(cls, pipeline, image, *, prompt, width, height, steps, seed, guidance, strength):
+        result = execute_job("control_upscale", pipeline, [rgb(image)], prompt=prompt, width=width,
+                             height=height, steps=steps, seed=seed, guidance=guidance, strength=strength)
+        return io.NodeOutput(as_image(result))
 
 
 class DepthControl(Fresh, io.ComfyNode):
@@ -78,8 +82,11 @@ class DepthControl(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, image, mode, **settings):
-        result = execute_job("depth", pipeline, [rgb(image)], estimate=mode == "source image", **settings)
+    def execute(cls, pipeline, image, mode, *, prompt, width, height, steps, seed, guidance,
+                negative_prompt, strength):
+        result = execute_job("depth", pipeline, [rgb(image)], prompt=prompt, width=width, height=height,
+                             steps=steps, seed=seed, guidance=guidance, negative_prompt=negative_prompt,
+                             strength=strength, estimate=mode == "source image")
         return io.NodeOutput(as_image(result))
 
 

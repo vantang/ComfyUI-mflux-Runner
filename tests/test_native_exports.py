@@ -66,7 +66,7 @@ class NativeExports(unittest.TestCase):
         self.assertEqual(set(MODEL_CLASSES), {m.key for m in REGISTRY.models} - {"lens-turbo", "depth-pro"})
 
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             for key in MODEL_CLASSES:
                 model = REGISTRY.model(key)
                 # The 2.1 edit export contains all the generation and vision components.

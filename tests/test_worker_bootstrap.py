@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import runner
+from cases import export_at
 from engine import REGISTRY
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,12 @@ class WorkerBootstrap(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve()
+        self.models = self.root / "mlx"
+        self.loras = self.root / "loras"
+        self.loras.mkdir()
+        self.model = export_at(self.models, REGISTRY.model("flux2-klein-4b"), 8)
+        (self.root / "input-0.png").touch()
         # Neither the job directory nor PYTHONPATH may contribute model definitions.
         for name in ("__init__.py", "engine/__init__.py", "sitecustomize.py"):
             path = self.root / name
@@ -30,7 +36,8 @@ class WorkerBootstrap(unittest.TestCase):
         self.job = dict(
             base_model="flux2-klein-4b",
             task="generate",
-            model="/local/model",
+            model=str(self.model),
+            roots={"mlx": str(self.models), "loras": []},
             bits=8,
             width=512,
             height=512,
@@ -64,9 +71,10 @@ class WorkerBootstrap(unittest.TestCase):
             with self.subTest(key=key, task=task):
                 result = self.invoke(
                     base_model=key,
+                    model=str(export_at(self.models, REGISTRY.model(key), 8)),
                     task=task,
                     steps=4 if task == "edit" else 0,
-                    images=["/one.png"] if task == "edit" else [],
+                    images=[str(self.root / "input-0.png")] if task == "edit" else [],
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 events = json.loads(result.stdout)
@@ -79,6 +87,52 @@ class WorkerBootstrap(unittest.TestCase):
                 self.assertNotIn("--low-ram", args)
                 self.assertNotIn("bad.png", args)
                 self.assertNotIn("unknown", args)
+
+    def test_rechecks_files_after_the_host_has_finished(self):
+        moved = self.root / "moved"
+        moved.mkdir()
+        adapter = self.loras / "style.safetensors"
+        adapter.touch()
+        self.job["adapters"] = [[str(adapter), 0.4]]
+        self.job["roots"]["loras"] = [str(self.loras)]
+        self.assertEqual(self.invoke().returncode, 0)
+        for path in (self.model, self.model / "vae/empty.safetensors", adapter):
+            with self.subTest(path=path.name):
+                target = moved / path.name
+                path.rename(target)
+                path.symlink_to(target)
+                try:
+                    result = self.invoke()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                finally:
+                    path.unlink()
+                    target.rename(path)
+
+    def test_only_host_bound_paths_and_private_inputs_are_accepted(self):
+        other = self.root / "other.png"
+        other.touch()
+        for changes in (
+            {"roots": {}},
+            {"base_model": "flux2-klein-9b"},
+            {"bits": 4},
+            {"images": [str(other)], "image_strength": 0.5},
+        ):
+            with self.subTest(changes=changes):
+                result = self.invoke(**changes)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+        image = self.root / "input-0.png"
+        image.unlink()
+        image.symlink_to(other)
+        result = self.invoke(images=[str(image)], image_strength=0.5)
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_job_file_must_not_be_a_link(self):
+        (self.root / "job.json").symlink_to(self.root / "other.json")
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
 
     def test_unregistered_task_fails_without_loading_cli(self):
         result = self.invoke(task="foreign.module")

@@ -17,9 +17,9 @@
 
 ## 一次任务如何运行
 
-1. [加载节点](../comfy_nodes/loaders.py)从 [catalog](../engine/catalog.py) 查询本地目录。刷新列表时只查身份和精度。选中模型后检查分片、索引与必需文件。节点间只传不可变的路径、模型 ID、量化位数和有序 LoRA 列表。
-2. [任务节点](../comfy_nodes/execution.py)调用 [Registry.plan](../engine/registry.py)。校验任务、量化、图像数量、尺寸和 LoRA 能力，再把自动步数换成实际值。按任务检查额外配置与[本地辅助权重](../engine/assets.py)。需要时保留 RGBA，单通道遮罩与原图分开存放。不支持的组合在启动子进程前报错。
-3. [runner.py](../runner.py)按实例串行调度，在私有临时目录写入 `job.json` 和输入图。子进程固定执行 `python -I -B worker.py`。工作流不能指定脚本、模块、命令或额外参数。
+1. [加载节点](../comfy_nodes/loaders.py)从 [catalog](../engine/catalog.py) 查询本地目录。先解析 ComfyUI 的可信根目录，再按名称选择。刷新菜单时先核对路径，再读取身份和精度。选中模型后检查整个导出目录的链接、分片、索引与必需文件。节点间只传不可变的路径、模型 ID、量化位数和有序 LoRA 列表。
+2. [任务节点](../comfy_nodes/execution.py)显式声明参数，按任务的 `_OPTIONS` 校验字段，再调用 [Registry.plan](../engine/registry.py) 校验量化、图像数量、尺寸、LoRA 能力与自动步数。新增任务时同时声明允许的选项。模型、适配器、目录与输入图路径由宿主提供。提交前核对当前目录与加载器选择，检查[本地辅助权重](../engine/assets.py)。需要时保留 RGBA，单通道遮罩与原图分开存放。
+3. [runner.py](../runner.py)按实例串行调度，在私有临时目录写入 `job.json` 和编号输入图。子进程固定执行 `python -I -B worker.py`。工作流不能指定脚本、模块、命令或额外参数。[任务读取函数](../engine/__init__.py)复核所选根目录、模型身份、量化和 LoRA 路径，拒绝重定向的任务文件与输入图。Runner 自己打开的索引、清单与 Z-Image 文件头使用[防跟随链接的读取函数](../engine/paths.py)。
 4. [worker.py](../worker.py)从自身目录加载固定的 `engine` 包。子进程再次校验任务，在一次性目录内设置已登记的本地文件别名。按注册的函数选择 CLI 入口。先设置 2,500,000,000 字节的 MLX 空闲缓存上限，再加载相应 mflux 命令。默认离线，保持动态 LoRA、单图 MemorySaver 和关闭实时解码预览。
 5. 子进程输出临时 PNG。宿主回收进程组，复制像素并清理临时目录。传输层保留原始通道。基础节点继续返回 RGB `IMAGE`。高级生成、编辑及 Qwen 控制可额外返回反向透明度 `MASK`。双幅构图返回右半幅与完整画布。概念节点返回主图和热图。双输出文件名在 `runner._SECONDARY` 中静态指定，任意一个缺失都算任务失败。
 

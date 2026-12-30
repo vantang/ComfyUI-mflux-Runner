@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from .paths import checked
+
 # mflux 0.24.0 pins both annotators to the same snapshot.
 ANNOTATORS = "982e7edaec38759d914a963c48c4726685de7d96"
 FILES = {
@@ -22,8 +24,10 @@ def required_assets(job, command):
     keys = getattr(command, "assets", lambda _: ())(job)
     for key in dict.fromkeys(keys):
         source = path_for(job, key)
-        if not source.is_file():
-            raise ValueError(f"Missing local companion mlx/{FILES[key]}. No weights will be downloaded.")
+        try:
+            checked(Path(job["model"]).parent, source)
+        except ValueError:
+            raise ValueError(f"Missing or unsafe companion mlx/{FILES[key]}. No weights will be downloaded.") from None
         yield key, source
 
 

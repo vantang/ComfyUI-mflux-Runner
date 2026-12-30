@@ -3,12 +3,14 @@
 import json
 from pathlib import Path
 
+from .paths import open_regular
+
 
 def check_dynamic_lora(base, path):
     if not base.startswith("z-image"):
         return
     try:
-        with Path(path).open("rb") as stream:
+        with open_regular(Path(path)) as stream:
             n = int.from_bytes(stream.read(8), "little")
             if not 2 <= n <= 16 * 1024 * 1024:
                 raise ValueError("Header size")

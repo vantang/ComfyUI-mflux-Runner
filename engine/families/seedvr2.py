@@ -15,7 +15,9 @@ class SeedExport(IndexedExport):
 
     def validate(self, folder, bits):
         super().validate(folder, bits)
-        names = read_index(self.transformer(folder) / INDEX)["weight_map"]
+        names = read_index(folder, self.transformer(folder) / INDEX).get("weight_map")
+        if not isinstance(names, dict):
+            raise ValueError("Invalid SeedVR2 transformer index.")
         blocks = {k.split(".")[1] for k in names if k.startswith("blocks.")}
         if blocks != {str(i) for i in range(self.blocks)} or any(folder.glob("seedvr2_ema*.safetensors")):
             raise ValueError(f"Expected a separate SeedVR2 export with {self.blocks} transformer blocks.")

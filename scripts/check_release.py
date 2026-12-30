@@ -25,7 +25,7 @@ RUNTIME = {
     "comfy_nodes/concept.py", "comfy_nodes/control.py", "comfy_nodes/union.py",
     "comfy_nodes/execution.py", "comfy_nodes/upscale.py",
     "comfy_nodes/__init__.py", "comfy_nodes/generation.py", "comfy_nodes/loaders.py",
-    "engine/__init__.py", "engine/catalog.py", "engine/exports.py", "engine/registry.py",
+    "engine/__init__.py", "engine/catalog.py", "engine/exports.py", "engine/paths.py", "engine/registry.py",
     "engine/tasks/__init__.py", "engine/tasks/generation.py",
     "engine/families/__init__.py", "engine/families/klein.py",
     "engine/assets.py", "engine/tasks/concept.py", "engine/tasks/control.py",

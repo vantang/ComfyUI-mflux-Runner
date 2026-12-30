@@ -1,5 +1,6 @@
 """ComfyUI data conversion, preflight and execution shared by task nodes."""
 
+import folder_paths
 import nodes
 import numpy as np
 import torch
@@ -8,9 +9,32 @@ from comfy_api.latest import io
 from PIL import Image
 
 from .. import runtime
-from ..engine import REGISTRY
+from ..engine import REGISTRY, catalog
 from ..runner import run
 from . import Config, Pipeline
+
+# Only node-produced task arguments may cross this boundary. The model,
+# adapters, input paths and source dimensions always come from the host.
+_BASIC = {"prompt", "width", "height", "steps", "seed"}
+_GUIDED = _BASIC | {"guidance"}
+_ADVANCED = _GUIDED | {"negative_prompt"}
+_CONCEPT = _GUIDED | {"concept", "layers", "timesteps"}
+_OPTIONS = {
+    "generate": _ADVANCED | {"image_strength"},
+    "edit": _ADVANCED | {"has_alpha", "has_mask", "denoise", "auto_mask", "reference_resolution"},
+    "fill": _GUIDED,
+    "redux": _GUIDED | {"strengths"},
+    "context": _GUIDED,
+    "try_on": _GUIDED,
+    "control": _ADVANCED | {"strength", "has_control", "has_source"},
+    "control_upscale": _GUIDED | {"strength"},
+    "depth": _ADVANCED | {"strength", "estimate"},
+    "depth_map": set(),
+    "union": _BASIC | {"controls", "strength"},
+    "concept": _CONCEPT | {"image_strength"},
+    "concept_image": _CONCEPT,
+    "upscale": {"seed", "resolution", "softness"},
+}
 
 
 class Fresh:
@@ -80,6 +104,8 @@ def with_mask(image):
 
 
 def execute_job(task, pipeline, images, **options):
+    if task not in _OPTIONS or not options.keys() <= _OPTIONS[task]:
+        raise ValueError("Unexpected Runner task or task option. Check the node inputs.")
     if error := runtime.runtime_error():
         raise RuntimeError(error)
     if not isinstance(pipeline, Config):
@@ -88,8 +114,10 @@ def execute_job(task, pipeline, images, **options):
         options["guidance"] = None
     if images:
         options["source_size"] = images[0].size
-    job = dict(vars(pipeline), task=task, **options)
+    job = dict(task=task, model=pipeline.model, base_model=pipeline.base_model,
+               bits=pipeline.bits, adapters=pipeline.adapters, **options)
     command, job["steps"] = REGISTRY.plan(job, len(images))
+    catalog.bind_roots(folder_paths, job)
     REGISTRY.check_files(job, command)
     bar = ProgressBar(job["steps"] + 2)
     return run(job, nodes.before_node_execution, bar.update_absolute, images)

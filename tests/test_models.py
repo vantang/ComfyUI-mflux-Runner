@@ -31,7 +31,7 @@ class Exports(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        home = Path(directory.name)
+        home = Path(directory.name).resolve()
         ctx = patch.object(Path, "home", return_value=home)
         ctx.start()
         self.addCleanup(ctx.stop)
@@ -135,7 +135,7 @@ class NativeCommands(unittest.TestCase):
         from mflux.models.krea2.weights.krea2_weight_definition import Krea2WeightDefinition
 
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             for model in (krea_at(root), model_at(root, "Krea-2-Turbo-Q8"),
                           model_at(root, "Klein-9B-Q4", 4), model_at(root, "Z-Image-Turbo-Q5", 5)):
                 base, bits = catalog.validate_model(model, "models")
@@ -154,7 +154,7 @@ class NativeCommands(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
             "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1"
         }):
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             refs = [str(root / f"image {i}.png") for i in (1, 2)]
             for ref in refs:
                 Image.new("RGB", (64, 64)).save(ref)

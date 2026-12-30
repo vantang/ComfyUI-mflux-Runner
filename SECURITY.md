@@ -13,7 +13,13 @@ Runner is a local ComfyUI extension. Treat the host, installed Python packages, 
 
 ## Files and offline behavior
 
-[Model discovery](engine/catalog.py) accepts only names in configured local catalogs. It checks identity and the required files for the declared layout, including quantization metadata, tokenizers and referenced shards where applicable. The checks cover structure and presence. They cannot establish file integrity or adapter compatibility. A symlink placed by the model directory owner can point elsewhere.
+[Model discovery](engine/catalog.py) accepts names from the local catalogs. The host resolves each configured `mlx` and `loras` root, including extra model paths, ComfyUI's model directory and the legacy shared directory. A root may itself be a link to a trusted shared location. An entry and its contents must stay within the same resolved root. Register additional roots directly in ComfyUI. Keep a complete model export together under one root.
+
+- [Task nodes](comfy_nodes/execution.py) accept explicit inputs. A separate list of allowed options for each task protects the loader's model, family, precision and ordered adapters. Only the host binds the catalog roots, input paths and source dimensions.
+- During discovery, Runner checks the destination before reading a manifest or precision index. On selection it also checks the export tree, including optional files, nested directories, tokenizers and shards. Broken links, cycles, special files and links leaving the root are rejected. Companion checkpoints must stay under the selected model's `mlx` root.
+- The host rechecks the catalog selection before dispatch. The worker checks model identity, bit depth, adapters and companions again before importing mflux. It accepts only the numbered input images in its private directory. [Runner's file reader](engine/paths.py) opens resolved metadata, Z-Image adapter headers and the private job file without following substituted links. On macOS it uses [O_NOFOLLOW_ANY](https://docs.python.org/3/library/os.html#os.O_NOFOLLOW_ANY). On other supported POSIX test hosts it opens each component relative to the preceding directory.
+
+These checks cover location and structure. They do not authenticate weights, ensure adapter compatibility or protect against a process with permission to rewrite files while native libraries are loading them. Keep model directories writable only by trusted users and avoid changing an export during inference.
 
 The worker loads [the bundled engine](engine/__init__.py) from a fixed location relative to its own file. It does not add the job directory, model folders or the plugin root to `sys.path`. The host and worker each check requests against [the registered families](engine/families/__init__.py). Workflow data cannot register a family or specify a module to import.
 

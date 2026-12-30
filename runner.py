@@ -145,7 +145,7 @@ def run(job, check, progress, images=()):
     try:
         check()
         with TemporaryDirectory(prefix="mflux-runner-") as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve(strict=True)
             paths = []
             for i, image in enumerate(images):
                 path = root / f"input-{i}.png"

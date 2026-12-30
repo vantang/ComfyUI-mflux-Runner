@@ -65,17 +65,21 @@ class ReferenceEdit(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, image, denoise, auto_mask, references=None, mask=None, **settings):
+    def execute(cls, pipeline, image, denoise, auto_mask, references=None, mask=None, *,
+                prompt, width, height, steps, seed, guidance, negative_prompt, reference_resolution=0):
         images = [rgb(image, allow_alpha=True)]
         if references is not None:
             if not isinstance(references, ReferenceStack) or any(s != 1 for s in references.strengths):
                 raise ValueError("Use a Runner reference stack with all Redux strengths set to 1.")
             images.extend(rgb(tensor, allow_alpha=True) for tensor in references.images)
-        settings["has_alpha"] = any(image.mode == "RGBA" for image in images)
+        has_alpha = any(image.mode == "RGBA" for image in images)
         if mask is not None:
             images.append(mask_image(mask, images[0].size))
-        return with_mask(execute_job("edit", pipeline, images, has_mask=mask is not None,
-                                     denoise=denoise, auto_mask=auto_mask, **settings))
+        return with_mask(execute_job(
+            "edit", pipeline, images, prompt=prompt, width=width, height=height, steps=steps, seed=seed,
+            guidance=guidance, negative_prompt=negative_prompt, reference_resolution=reference_resolution,
+            has_mask=mask is not None, has_alpha=has_alpha, denoise=denoise, auto_mask=auto_mask,
+        ))
 
 
 class Fill(Fresh, io.ComfyNode):
@@ -91,9 +95,10 @@ class Fill(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, image, mask, **settings):
+    def execute(cls, pipeline, image, mask, *, prompt, width, height, steps, seed, guidance):
         source = rgb(image)
-        result = execute_job("fill", pipeline, [source, mask_image(mask, source.size)], **settings)
+        result = execute_job("fill", pipeline, [source, mask_image(mask, source.size)],
+                             prompt=prompt, width=width, height=height, steps=steps, seed=seed, guidance=guidance)
         return io.NodeOutput(as_image(result))
 
 
@@ -110,9 +115,10 @@ class Redux(Fresh, io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, pipeline, references, **settings):
+    def execute(cls, pipeline, references, *, prompt, width, height, steps, seed, guidance):
         if not isinstance(references, ReferenceStack):
             raise ValueError("Connect Runner Reference · Append.")
         result = execute_job("redux", pipeline, list(map(rgb, references.images)),
-                             strengths=references.strengths, **settings)
+                             prompt=prompt, width=width, height=height, steps=steps, seed=seed,
+                             guidance=guidance, strengths=references.strengths)
         return io.NodeOutput(as_image(result))

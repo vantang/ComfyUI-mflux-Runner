@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..exports import read_index
+from ..paths import checked
 from ..registry import Model
 from ..tasks.generation import Generate
 
@@ -25,8 +26,7 @@ class LensExport:
     def precision(self, folder, manifest):
         if manifest.get("quantize") is not None or re.search(r"(?:^|[-_])q\d+\b", folder.name, re.I):
             raise ValueError("Use native Lens Turbo BF16 with its own GPT-OSS encoder.")
-        if not (folder / self.required_files[0]).is_file():
-            raise ValueError("Missing Lens Turbo transformer.")
+        checked(folder.parent, folder / self.required_files[0])
         return 0
 
     def validate(self, folder, bits):
@@ -38,10 +38,10 @@ class LensExport:
             if not any(p.is_file() for p in directory.glob(pattern)):
                 raise ValueError(f"Missing Lens weights under {subdir}.")
             for index in directory.glob("*.safetensors.index.json"):
-                weights = read_index(index).get("weight_map")
+                weights = read_index(folder, index).get("weight_map")
                 if not isinstance(weights, dict) or not weights or any(
                     not isinstance(k, str) or Path(k).name != k or not k.endswith(".safetensors")
-                    or not (directory / k).is_file() for k in weights.values()
+                    or "\x00" in k or "\\" in k or not (directory / k).is_file() for k in weights.values()
                 ):
                     raise ValueError(f"Incomplete Lens shards under {subdir}.")
 
