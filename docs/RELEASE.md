@@ -31,7 +31,7 @@ Runner's original code is offered under [MIT](../LICENSE). Installed mflux 0.24.
 3. From the output folder run `shasum -a 256 -c SHA256SUMS`. Extract the installation ZIP into an empty directory. Run the isolated check on that directory's plugin folder. The flat ZIP is an offline projection using tracked files and `.comfyignore`. The official publisher builds its own archive.
 4. Review new and historical Git authorship, ignored paths and sensitive data before public disclosure. A local Git identity can include a personal email. Do not expose a private history without approval. Keep the accepted tree and release SHA linked if publication requires a different history.
 5. Record real inference separately from simulated coverage. Confirm the owner has accepted the candidate before public release.
-6. Check the Registry projection for both the pack and the version. The v0.2.1 candidate expects `supported_os = ["MacOS"]` and `supported_accelerators = []`. Keep the Apple Silicon requirement visible on the card. Run the [Metal restoration checks](REGISTRY.md) before reintroducing the GPU tag.
+6. Check the Registry projection for both the pack and the version. Version 0.2.1 expects `supported_os = ["MacOS"]` and `supported_accelerators = []`. Keep the Apple Silicon requirement visible on the card. Run the [Metal restoration checks](REGISTRY.md) before reintroducing the GPU tag.
 
 ## Read-only rehearsal before tagging
 

@@ -8,11 +8,10 @@ Run mflux locally in ComfyUI on an **Apple Silicon Mac**. Generate an image, edi
 
 **One worker per image.** The model and LoRA nodes pass settings to a separate process. It loads the model, applies compatible LoRAs dynamically and exits after each image to release its memory. ComfyUI stays open. Reloading the model adds some startup time to each image.
 
-| Version | What you get |
+| mflux-runner | What you get |
 | --- | --- |
-| **[v0.2.1-rc.1 · local candidate](CHANGELOG.md)** | Protects model settings and checks file locations before inference. [Security notes](SECURITY.md) · [Offline validation](VALIDATION.md). |
-| **[v0.2.0](CHANGELOG.md)** | 20 V3 nodes, 52 model configurations, chained LoRAs and [17 advanced workflows](docs/WORKFLOWS.md). |
-| **[v0.1.0 · archive](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.1.0/ComfyUI-mflux-Runner-v0.1.0.zip)** | Four nodes for FLUX.2 Klein 4B Q8 and a single dynamic LoRA. [Release notes and checksums](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.1.0) · Registry ID `mflux-runner`. |
+| **[v0.2.1 · Security update](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.2.1)** | Upgrade from v0.1.0 or v0.2.0 to protect loader settings and check model and LoRA file locations before inference. [Security notes](SECURITY.md) · [M5 and offline validation](VALIDATION.md) |
+| Nodes and examples | The 20 V3 nodes keep their existing connections. Choose from 52 model configurations, chained LoRAs and [17 advanced workflows](docs/WORKFLOWS.md). |
 
 ## Choose a workflow
 
@@ -45,9 +44,9 @@ The screenshot shows workflow 08 in the offline ComfyUI frontend with an earlier
 
 ## Install
 
-Use **macOS on Apple Silicon**, native arm64 Python 3.11 or newer, ComfyUI 0.49.2 or newer and a complete local mflux export. We tested inference on a 32 GiB M5 Air with Python 3.12.11, ComfyUI 0.49.2, frontend 1.61.21, mflux 0.24.0 and MLX 0.32.5. We also checked registration and workflows on ComfyUI 0.49.3 without running inference.
+Use **macOS on Apple Silicon**, native arm64 Python 3.11 or newer, ComfyUI 0.49.2 or newer and a complete local mflux export. We tested with Python 3.12.11, mflux 0.24.0 and MLX 0.32.5 on a 32 GiB M5 Air. The v0.2.1 inference code passed the Klein 4B Q8 regression with and without a dynamic LoRA on ComfyUI 0.49.3. [See test coverage by version](VALIDATION.md).
 
-The local review archive is `ComfyUI-mflux-Runner-v0.2.1-rc.1.zip`. Check it against the accompanying `SHA256SUMS`. Public downloads have their own [release notes and checksums](https://github.com/vantang/ComfyUI-mflux-Runner/releases). Stop ComfyUI before updating and keep the previous folder outside `custom_nodes`. To roll back, stop ComfyUI and restore that folder. Leave models and personal workflows in place.
+Download [ComfyUI-mflux-Runner-v0.2.1.zip](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.2.1/ComfyUI-mflux-Runner-v0.2.1.zip) and [SHA256SUMS](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.2.1/SHA256SUMS). Run `shasum -a 256 -c SHA256SUMS` in the download directory. Stop ComfyUI and move the old plugin folder outside `custom_nodes` before upgrading. Leave models and personal workflows in place. Register shared model directories directly in ComfyUI so each catalog entry stays inside its own root.
 
 1. Put one complete copy of the extracted `ComfyUI-mflux-Runner` folder in your active `custom_nodes` directory. The plugin root should contain `__init__.py`, `worker.py`, `comfy_nodes/` and `engine/` alongside the other bundled files.
 2. From the plugin folder, use the Python executable **that starts ComfyUI**. In the commands below, activate that environment first.

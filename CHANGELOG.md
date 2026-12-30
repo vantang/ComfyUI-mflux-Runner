@@ -1,11 +1,13 @@
 # Changelog
 
-## 0.2.1-rc.1 · 2026-12-30 · local review only
+## 0.2.1
 
-- Protect the loader's model, family, quantization and LoRA chain. Ten professional nodes now accept only their declared inputs. The host also rejects unexpected options for each task.
-- Check the real locations of local models, indexes, shards, adapters and companion weights. The worker repeats the checks after queueing and accepts only the host's private input files. See [file access and trust boundaries](SECURITY.md).
-- Keep shared catalogs by registering their roots in ComfyUI. Links inside a catalog must stay within that same root. Broken or circular links can prevent selection. Keep each export together and reselect it after changing paths.
-- Existing node IDs, sockets, graph settings and inference defaults are unchanged. This candidate has [offline regression coverage](VALIDATION.md). The M5 inference benchmarks are from earlier builds.
+**Security update for v0.1.0 and v0.2.0.** Upgrade to v0.2.1 to keep model and LoRA reads within registered directories and protect the settings selected by the loader.
+
+- Check the real locations of model files, indexes, shards, adapters and companion weights. The worker repeats these checks before inference and accepts only the host's private input images.
+- Prevent task options from overriding the selected model, family, quantization or LoRA chain. Ten advanced nodes now accept only their declared inputs.
+- Keep existing node IDs, sockets and inference defaults. If you use a shared model library, register its root in ComfyUI. Links inside a catalog must stay within that root. See [file access and trust boundaries](SECURITY.md).
+- Verify Klein 4B Q8 with and without a dynamic LoRA on a MacBook Air M5. Both images matched their respective reference RGB pixels exactly. See the [regression results and coverage](VALIDATION.md).
 
 ## 0.2.0
 

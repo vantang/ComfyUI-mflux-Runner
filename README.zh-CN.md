@@ -8,11 +8,10 @@
 
 **每张图使用独立进程。** 模型与 LoRA 节点只传配置。子进程加载模型、动态挂载兼容的 LoRA，出图后退出并释放占用的内存。ComfyUI 可以一直开着，代价是每张图都要重新加载模型。
 
-| 版本 | 功能范围 |
+| mflux-runner | 功能范围 |
 | --- | --- |
-| **[v0.2.1-rc.1 · 本地候选版](CHANGELOG.md)** | 保护加载器配置，推理前复核模型与 LoRA 的真实路径。[安全说明](SECURITY.md) · [离线回归](VALIDATION.md)。 |
-| **[v0.2.0](CHANGELOG.md)** | 20 个 V3 节点，适配 52 种模型配置，支持串联 LoRA，提供 [17 个专业工作流](docs/WORKFLOWS.zh-CN.md)。 |
-| **[v0.1.0 · 历史版本](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.1.0/ComfyUI-mflux-Runner-v0.1.0.zip)** | 4 个节点，支持 FLUX.2 Klein 4B Q8 和单个动态 LoRA。[发行说明与校验值](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.1.0) · Registry ID `mflux-runner`。 |
+| **[v0.2.1 · 安全更新](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.2.1)** | 建议 v0.1.0 和 v0.2.0 用户升级。新版保护加载器的模型与 LoRA 配置，并在推理前检查文件的实际位置。[安全说明](SECURITY.md) · [实机与离线验证](VALIDATION.md) |
+| 节点与示例 | 保留 20 个 V3 节点、52 种模型配置、串联 LoRA 和 [17 个专业工作流](docs/WORKFLOWS.zh-CN.md)。现有工作流无需重新连线。 |
 
 ## 按任务选工作流
 
@@ -45,9 +44,9 @@
 
 ## 安装
 
-需要 macOS、Apple Silicon、原生 arm64 Python 3.11 或更高版本、ComfyUI 0.49.2 或更高版本，以及完整的本地 mflux 模型。实机推理环境为 M5 MacBook Air 32 GiB、Python 3.12.11、ComfyUI 0.49.2、前端 1.61.21、mflux 0.24.0、MLX 0.32.5。另在 ComfyUI 0.49.3 验证了节点注册和工作流，未在该版本重复推理。
+需要 macOS、Apple Silicon、原生 arm64 Python 3.11 或更高版本、ComfyUI 0.49.2 或更高版本，以及完整的本地 mflux 模型。我们在 32 GiB 的 M5 MacBook Air 上使用 Python 3.12.11、mflux 0.24.0 和 MLX 0.32.5 测试。v0.2.1 的推理代码在 ComfyUI 0.49.3 上通过了 Klein 4B Q8 无 LoRA 和动态 LoRA 出图回归。[查看各版本的测试范围](VALIDATION.md)。
 
-本地验收包为 `ComfyUI-mflux-Runner-v0.2.1-rc.1.zip`，请对照随包的 `SHA256SUMS` 校验。公开版本请查看对应的 [GitHub 发行说明和校验值](https://github.com/vantang/ComfyUI-mflux-Runner/releases)。升级前先停止 ComfyUI，将旧版目录完整保留在 `custom_nodes` 之外。回退时停止 ComfyUI，再恢复原目录。模型和个人工作流可保持原位。
+下载 [ComfyUI-mflux-Runner-v0.2.1.zip](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.2.1/ComfyUI-mflux-Runner-v0.2.1.zip) 和 [SHA256SUMS](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.2.1/SHA256SUMS)，在下载目录运行 `shasum -a 256 -c SHA256SUMS` 核对安装包。升级前先退出 ComfyUI，把旧版目录移到 `custom_nodes` 之外。保留原有模型和工作流。若使用共享模型库，请在 ComfyUI 中直接注册目录，避免用目录内的符号链接指向其他模型库。
 
 1. 将解压出的 `ComfyUI-mflux-Runner` 整个目录放到当前实例的 `custom_nodes` 下。确认插件根目录内直接可见 `__init__.py`、`worker.py`、`comfy_nodes/` 和 `engine/`，并保留其余文件。同一实例只保留一个启用的副本。
 2. 激活**实际启动 ComfyUI 的 Python 环境**，进入插件目录，运行只读版本检查。
