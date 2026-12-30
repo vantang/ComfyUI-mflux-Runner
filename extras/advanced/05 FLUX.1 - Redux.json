@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · dev-redux",
       "widgets_values": [
@@ -151,7 +151,7 @@
       "properties": {
         "Node name for S&R": "RunnerReference",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Reference 1 · Strong",
       "widgets_values": [
@@ -261,7 +261,7 @@
       "properties": {
         "Node name for S&R": "RunnerReference",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Reference 2 · Subtle",
       "widgets_values": [
@@ -358,7 +358,7 @@
       "properties": {
         "Node name for S&R": "RunnerRedux",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "FLUX.1 Redux · Blend two references",
       "widgets_values": [

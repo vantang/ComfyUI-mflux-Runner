@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · fibo-edit-rmbg",
       "widgets_values": [
@@ -241,7 +241,7 @@
       "properties": {
         "Node name for S&R": "RunnerEditAdvanced",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "FIBO · Remove background",
       "widgets_values": [

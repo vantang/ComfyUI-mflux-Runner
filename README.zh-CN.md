@@ -10,14 +10,15 @@
 
 | 版本 | 功能范围 |
 | --- | --- |
+| **[v0.2.1-rc.1 · 本地候选版](CHANGELOG.md)** | 保护加载器配置，推理前复核模型与 LoRA 的真实路径。[安全说明](SECURITY.md) · [离线回归](VALIDATION.md)。 |
 | **[v0.2.0](CHANGELOG.md)** | 20 个 V3 节点，适配 52 种模型配置，支持串联 LoRA，提供 [17 个专业工作流](docs/WORKFLOWS.zh-CN.md)。 |
-| **[v0.1.0 · 上一版本](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.1.0/ComfyUI-mflux-Runner-v0.1.0.zip)** | 4 个节点，支持 FLUX.2 Klein 4B Q8 和单个动态 LoRA。[发行说明与校验值](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.1.0) · Registry ID `mflux-runner`。 |
+| **[v0.1.0 · 历史版本](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.1.0/ComfyUI-mflux-Runner-v0.1.0.zip)** | 4 个节点，支持 FLUX.2 Klein 4B Q8 和单个动态 LoRA。[发行说明与校验值](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.1.0) · Registry ID `mflux-runner`。 |
 
 ## 按任务选工作流
 
 以下四款模型在 **32 GiB MacBook Air M5** 上跑过。[模型与任务表](docs/MODELS.md)共列出 72 种组合，其中 **7 种用真实权重出图，65 种仅通过离线检查**。
 
-| 想做什么 | 实测模型 | v0.2.0 示例入口 |
+| 想做什么 | 实测模型 | 示例入口 |
 | --- | --- | --- |
 | 文生图、图生图、参考编辑、LoRA 对照 | FLUX.2 Klein 4B Q8 | 从 [01 文生图](example_workflows/01%20Text%20to%20Image.json) 开始，再试 [04 双图参考](example_workflows/04%20Edit%20with%20a%20Reference.json) 或 [08 LoRA 对照](#看-lora-带来的变化)。 |
 | 控制姿态、深度和边缘 | Z-Image Turbo Union 2.1 Q4 | 打开 [16 姿态](extras/advanced/16%20Z-Image%20-%20Pose%20Map.json) 或 [17 深度](extras/advanced/17%20Z-Image%20-%20Depth%20Map.json)，把[两张控制图](extras/maps/Runner)放入 `input/Runner/`。[14 Union](extras/advanced/14%20Z-Image%20-%20Union.json) 还可接 Canny、MLSD 和 HED。 |
@@ -46,7 +47,7 @@
 
 需要 macOS、Apple Silicon、原生 arm64 Python 3.11 或更高版本、ComfyUI 0.49.2 或更高版本，以及完整的本地 mflux 模型。实机推理环境为 M5 MacBook Air 32 GiB、Python 3.12.11、ComfyUI 0.49.2、前端 1.61.21、mflux 0.24.0、MLX 0.32.5。另在 ComfyUI 0.49.3 验证了节点注册和工作流，未在该版本重复推理。
 
-手动安装使用 `ComfyUI-mflux-Runner-v0.2.0.zip`。从 GitHub 下载时，对照[发行说明](https://github.com/vantang/ComfyUI-mflux-Runner/releases)核验版本和校验值。升级前先停止 ComfyUI，将旧版目录完整保留在 `custom_nodes` 之外。回退时停止 ComfyUI，再恢复原目录。模型和个人工作流可保持原位。
+本地验收包为 `ComfyUI-mflux-Runner-v0.2.1-rc.1.zip`，请对照随包的 `SHA256SUMS` 校验。公开版本请查看对应的 [GitHub 发行说明和校验值](https://github.com/vantang/ComfyUI-mflux-Runner/releases)。升级前先停止 ComfyUI，将旧版目录完整保留在 `custom_nodes` 之外。回退时停止 ComfyUI，再恢复原目录。模型和个人工作流可保持原位。
 
 1. 将解压出的 `ComfyUI-mflux-Runner` 整个目录放到当前实例的 `custom_nodes` 下。确认插件根目录内直接可见 `__init__.py`、`worker.py`、`comfy_nodes/` 和 `engine/`，并保留其余文件。同一实例只保留一个启用的副本。
 2. 激活**实际启动 ComfyUI 的 Python 环境**，进入插件目录，运行只读版本检查。
@@ -105,6 +106,8 @@
 上表的生成模型支持 mflux 导出的 Q3、Q4、Q5、Q6、Q8。用可识别的目录名，如 `FLUX.2-klein-9B-Q4`、`krea-2-turbo-mflux-q6` 或 `Z-Image-Turbo-Q8`，也可保留 mflux 生成的 `mflux_model.json` 标明底模。请保留本地 tokenizer、文本编码器、VAE 及主模型索引和分片。FLUX.1 Schnell 需要两个文本编码器。Krea 2 的主模型索引可放在根目录或旧版 `transformer/` 中，两种布局择一。
 
 量化位数来自导出索引。修改目录名不能转换精度。Base、KV、Raw、ControlNet 和其他系列的用法见[专业工作流指南](docs/WORKFLOWS.zh-CN.md)。不支持 GGUF 和任意单文件检查点。列表只显示已发现的本地模型，排队时再检查文件是否齐全。节点不会下载或转换模型。各模型的许可和内存需求不同，请按实际用途核对原模型条款和可用内存。
+
+**共享目录。** 可在 ComfyUI 的 `extra_model_paths.yaml` 中登记可信的 `mlx` 和 `loras` 根目录。根目录本身可以是符号链接。目录内的链接必须指向同一根目录内的文件或子目录，包括分词器、权重分片和辅助权重。升级后若模型消失或校验失败，请检查断链，将完整导出放在同一根目录下，刷新列表并重新选择。
 
 ## 工作流
 
@@ -232,7 +235,7 @@ Klein MLX 计时覆盖模型加载、LoRA 合并、生成和保存。Runner 取�
 - 在构造模型前将 MLX 空闲缓存上限设为 2,500,000,000 字节（2.5 GB）。这个值只限制可复用的空闲缓存，推理时还需要内存存放模型和中间结果。沿用原生单图 MemorySaver，不启用 low-ram、实时解码或额外精度选项。固定种子再次排队也会重算。
 - 一个后端进程内串行推理，多个独立实例之间没有全局锁。约每 0.1 秒检查中断。取消时先终止进程组，超时再强制结束并等待回收。进度读取原生 tqdm，格式变化时可能只显示启动和结束。异常退出或缺少输出时先核对模型分片、LoRA 兼容性及依赖版本。临时日志随任务清除。系统强杀宿主时无法保证清理。
 - 如果 Manager 详情页显示 **No nodes found**，先在本机节点搜索中检查 `mflux Runner`。市场列表依赖版本元数据和搜索索引。前端 1.61.21 可能取消首次查询，可以切换到其他包再回来。本机也搜不到时，再检查启动日志。
-- **仅支持 Apple Silicon Mac。** 前端 1.61.21 可能在兼容的 Mac 上误报 Apple Metal 冲突。v0.2.0 保留 macOS 分类，暂时移除 GPU 分类。其他平台也可能看不到安装警告。请用启动 ComfyUI 的 Python 运行 `python -I -B runtime.py`，核对架构和依赖。此检查不加载权重，也不判断具体任务能否装进内存。
+- **仅支持 Apple Silicon Mac。** 前端 1.61.21 可能在兼容的 Mac 上误报 Apple Metal 冲突。Runner 保留 macOS 分类，暂时移除 GPU 分类。其他平台也可能看不到安装警告。请用启动 ComfyUI 的 Python 运行 `python -I -B runtime.py`，核对架构和依赖。此检查不加载权重，也不判断具体任务能否装进内存。
 - [M5 列](docs/MODELS.md)只标出实测的模型、任务和量化规格。自动姿态与深度提取、两个不同的 LoRA 叠加、Fill、Redux、虚拟试衣等仍待实测。每个输入只接受单张图。
 - [进程、临时文件和离线边界](SECURITY.md) · [验证记录及复现方法](VALIDATION.md)
 

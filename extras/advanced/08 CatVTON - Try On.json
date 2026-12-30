@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · dev-fill-catvton",
       "widgets_values": [
@@ -264,7 +264,7 @@
       "properties": {
         "Node name for S&R": "RunnerTryOn",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "CatVTON · Match the garment",
       "widgets_values": [

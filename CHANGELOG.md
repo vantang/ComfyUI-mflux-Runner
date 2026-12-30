@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1-rc.1 · 2026-12-30 · local review only
+
+- Protect the loader's model, family, quantization and LoRA chain. Ten professional nodes now accept only their declared inputs. The host also rejects unexpected options for each task.
+- Check the real locations of local models, indexes, shards, adapters and companion weights. The worker repeats the checks after queueing and accepts only the host's private input files. See [file access and trust boundaries](SECURITY.md).
+- Keep shared catalogs by registering their roots in ComfyUI. Links inside a catalog must stay within that same root. Broken or circular links can prevent selection. Keep each export together and reselect it after changing paths.
+- Existing node IDs, sockets, graph settings and inference defaults are unchanged. This candidate has [offline regression coverage](VALIDATION.md). The M5 inference benchmarks are from earlier builds.
+
 ## 0.2.0
 
 - Use 20 ComfyUI V3 nodes for local generation, image editing, control maps, upscaling and concept heatmaps. The four original node IDs and the Klein pipeline socket remain compatible with v0.1.0.

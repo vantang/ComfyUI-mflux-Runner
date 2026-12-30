@@ -10,14 +10,15 @@ Run mflux locally in ComfyUI on an **Apple Silicon Mac**. Generate an image, edi
 
 | Version | What you get |
 | --- | --- |
+| **[v0.2.1-rc.1 · local candidate](CHANGELOG.md)** | Protects model settings and checks file locations before inference. [Security notes](SECURITY.md) · [Offline validation](VALIDATION.md). |
 | **[v0.2.0](CHANGELOG.md)** | 20 V3 nodes, 52 model configurations, chained LoRAs and [17 advanced workflows](docs/WORKFLOWS.md). |
-| **[v0.1.0 · previous version](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.1.0/ComfyUI-mflux-Runner-v0.1.0.zip)** | Four nodes for FLUX.2 Klein 4B Q8 and a single dynamic LoRA. [Release notes and checksums](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.1.0) · Registry ID `mflux-runner`. |
+| **[v0.1.0 · archive](https://github.com/vantang/ComfyUI-mflux-Runner/releases/download/v0.1.0/ComfyUI-mflux-Runner-v0.1.0.zip)** | Four nodes for FLUX.2 Klein 4B Q8 and a single dynamic LoRA. [Release notes and checksums](https://github.com/vantang/ComfyUI-mflux-Runner/releases/tag/v0.1.0) · Registry ID `mflux-runner`. |
 
 ## Choose a workflow
 
 We tested these four local exports on a **32 GiB MacBook Air M5**. Of the [72 combinations of models and tasks](docs/MODELS.md), **7 ran with real weights** and **65 have offline checks only**.
 
-| Task | Tested export | Where to start in v0.2.0 |
+| Task | Tested export | Where to start |
 | --- | --- | --- |
 | Generate, restyle, edit or compare LoRAs | FLUX.2 Klein 4B Q8 | Start with [01 Text to Image](example_workflows/01%20Text%20to%20Image.json), try [04 Two references](example_workflows/04%20Edit%20with%20a%20Reference.json) or [08 LoRA comparison](#compare-a-lora). |
 | Control pose, depth or edges | Z-Image Turbo Union 2.1 Q4 | Open [16 Pose](extras/advanced/16%20Z-Image%20-%20Pose%20Map.json) or [17 Depth](extras/advanced/17%20Z-Image%20-%20Depth%20Map.json). Copy the [two maps](extras/maps/Runner) into `input/Runner/`. [14 Union](extras/advanced/14%20Z-Image%20-%20Union.json) also accepts Canny, MLSD and HED. |
@@ -46,7 +47,7 @@ The screenshot shows workflow 08 in the offline ComfyUI frontend with an earlier
 
 Use **macOS on Apple Silicon**, native arm64 Python 3.11 or newer, ComfyUI 0.49.2 or newer and a complete local mflux export. We tested inference on a 32 GiB M5 Air with Python 3.12.11, ComfyUI 0.49.2, frontend 1.61.21, mflux 0.24.0 and MLX 0.32.5. We also checked registration and workflows on ComfyUI 0.49.3 without running inference.
 
-For a manual install, use `ComfyUI-mflux-Runner-v0.2.0.zip`. Check the version and checksum against the [release notes](https://github.com/vantang/ComfyUI-mflux-Runner/releases) when downloading from GitHub. Stop ComfyUI before updating and keep the previous folder outside `custom_nodes`. To roll back, stop ComfyUI and restore that folder. Leave models and personal workflows in place.
+The local review archive is `ComfyUI-mflux-Runner-v0.2.1-rc.1.zip`. Check it against the accompanying `SHA256SUMS`. Public downloads have their own [release notes and checksums](https://github.com/vantang/ComfyUI-mflux-Runner/releases). Stop ComfyUI before updating and keep the previous folder outside `custom_nodes`. To roll back, stop ComfyUI and restore that folder. Leave models and personal workflows in place.
 
 1. Put one complete copy of the extracted `ComfyUI-mflux-Runner` folder in your active `custom_nodes` directory. The plugin root should contain `__init__.py`, `worker.py`, `comfy_nodes/` and `engine/` alongside the other bundled files.
 2. From the plugin folder, use the Python executable **that starts ComfyUI**. In the commands below, activate that environment first.
@@ -105,6 +106,8 @@ Runner searches registered `mlx` and `loras` paths first, then the active `model
 The generation models above use indexed mflux exports at Q3, Q4, Q5, Q6 or Q8. Keep all tokenizers, encoders, VAE files, indexes and shards together. FLUX.1 Schnell requires both text encoders. Krea 2 accepts its transformer index at the export root or in the earlier `transformer/` layout. Keep a single layout per folder.
 
 Runner reads the stored bit depth from the index and checks the files before dispatch. Renaming a folder cannot change precision. Base, KV, Raw, ControlNet and other families have [separate requirements](docs/WORKFLOWS.md). GGUF and arbitrary single-file checkpoints are unsupported. Check the original model license and available memory before use. Runner never downloads or converts a model.
+
+**Shared storage.** Register each trusted `mlx` or `loras` root in ComfyUI, for example via `extra_model_paths.yaml`. A registered root can be a symlink. Links beneath it must resolve inside that same root, including tokenizer files, weight shards and companions. If a model disappears from the menu or fails validation after the update, check for broken links, keep the complete export under one root, refresh and reselect it.
 
 ## First image
 
@@ -181,7 +184,9 @@ The third RC.1 job took 2.25 s longer than the first on average. About 2.05 s of
 
 The comparisons in this section used local Klein 4B Q8 at 1024 × 1024, four steps, guidance 1.0 and `flow_match_euler_discrete` on one 32 GiB Mac. Earlier runs compared a development build with FLUX.2 Klein MLX (Apple Silicon) 0.1.0. The v0.1.0 runtime matches its RC.1, which was tested separately on text-to-image and single-image Edit.
 
-### First image with Ars Niji 1.0
+#**Shared storage.** Register each trusted `mlx` or `loras` root in ComfyUI, for example via `extra_model_paths.yaml`. A registered root can be a symlink. Links beneath it must resolve inside that same root, including tokenizer files, weight shards and companions. If a model disappears from the menu or fails validation after the update, check for broken links, keep the complete export under one root, refresh and reselect it.
+
+## First image with Ars Niji 1.0
 
 The same rainy tram-stop prompt and seed `20261218` yielded a **14.62 GiB lower combined peak** for Runner, about 64%.
 
@@ -220,7 +225,7 @@ In [example 03](example_workflows/03%20Edit%20One%20Image.json), changing a gree
 - Each job uses a fresh local worker, including repeated seeds. The backend runs one worker at a time. Separate ComfyUI instances can overlap.
 - The MLX idle cache limit is 2,500,000,000 bytes before model creation. Total memory can exceed that limit. Runner uses the native single-image MemorySaver behavior, dynamic `--no-bake-lora`, default precision, and no extra live decoding or `--low-ram`.
 - If Manager shows **No nodes found**, check the local node search for `mflux Runner`. The listing depends on the selected version and search index. In frontend 1.61.21, selecting another pack and returning can help if the first lookup was cancelled. Check the startup log if local search is empty too.
-- **Apple Silicon only.** Frontend 1.61.21 can flag the Apple Metal tag on compatible Macs. v0.2.0 keeps the macOS tag and temporarily omits the GPU tag. Manager may also show no warning on unsupported systems. Run `python -I -B runtime.py` with ComfyUI’s Python to check the architecture and dependencies. This check loads no weights and cannot predict whether a job will fit in memory.
+- **Apple Silicon only.** Frontend 1.61.21 can flag the Apple Metal tag on compatible Macs. Runner keeps the macOS tag and temporarily omits the GPU tag. Manager may also show no warning on unsupported systems. Run `python -I -B runtime.py` with ComfyUI’s Python to check the architecture and dependencies. This check loads no weights and cannot predict whether a job will fit in memory.
 - If a menu is empty, check the local export, filenames and registered paths. If a worker cannot import dependencies, run the version check in ComfyUI's Python. If only LoRA runs fail, check that the adapter matches the selected base model.
 - Progress is best effort. Cancellation stops the worker process group. Temporary job files and logs are removed after ordinary completion, cancellation or failure. See [process and offline boundaries](SECURITY.md).
 

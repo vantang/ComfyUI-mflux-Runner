@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · dev-controlnet-upscaler",
       "widgets_values": [
@@ -199,7 +199,7 @@
       "properties": {
         "Node name for S&R": "RunnerControlUpscale",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Dev · Choose output size",
       "widgets_values": [

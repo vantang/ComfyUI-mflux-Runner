@@ -216,7 +216,7 @@
       "properties": {
         "Node name for S&R": "RunnerKleinQ8",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "inputs": [
         {
@@ -263,7 +263,7 @@
       "properties": {
         "Node name for S&R": "RunnerGenerate",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "inputs": [
         {

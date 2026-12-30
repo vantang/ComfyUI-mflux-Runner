@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · dev-fill",
       "widgets_values": [
@@ -198,7 +198,7 @@
       "properties": {
         "Node name for S&R": "RunnerFill",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "FLUX.1 Fill · White selects repainting",
       "widgets_values": [

@@ -1,6 +1,6 @@
 [project]
 name = "mflux-runner"
-version = "0.2.0"
+version = "0.2.1"
 description = "Requires an Apple Silicon Mac and native arm64 Python. Run FLUX, Z-Image and SeedVR2 locally with dynamic LoRAs, editing, upscaling and per-image memory release."
 readme = "README.md"
 license = { file = "LICENSE" }

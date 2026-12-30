@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · qwen-image-2.1-turbo-controlnet-union",
       "widgets_values": [
@@ -278,7 +278,7 @@
       "properties": {
         "Node name for S&R": "RunnerControl",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Qwen Union · Hint plus mask",
       "widgets_values": [

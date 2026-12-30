@@ -27,11 +27,11 @@ Runner's original code is offered under [MIT](../LICENSE). Installed mflux 0.24.
 ## Local acceptance
 
 1. Review [English](../README.md) and [Chinese](../README.zh-CN.md) docs, the [security boundary](../SECURITY.md), [validation evidence](../VALIDATION.md), [changes](../CHANGELOG.md) and both workflow families.
-2. Run the [offline checks](../CONTRIBUTING.md). From a clean checkout, run `python -B scripts/check_release.py --output artifacts/release`. This produces a single-directory installation ZIP, a flat Registry preview ZIP, a full source ZIP, the exact commit and SHA-256 checksums.
+2. Run the [offline checks](../CONTRIBUTING.md). From a clean checkout, run `python -B scripts/check_release.py --rc 1 --output artifacts/rc1` for the first local candidate. Keep the target numeric version in the project and examples. The archive names mark the candidate. Only after acceptance, update the candidate text in both READMEs and the changelog, review the final commit and repeat without `--rc` in a separate directory. Each build produces a single-directory installation ZIP, a flat Registry preview ZIP, a full source ZIP, the exact commit and SHA-256 checksums.
 3. From the output folder run `shasum -a 256 -c SHA256SUMS`. Extract the installation ZIP into an empty directory. Run the isolated check on that directory's plugin folder. The flat ZIP is an offline projection using tracked files and `.comfyignore`. The official publisher builds its own archive.
 4. Review new and historical Git authorship, ignored paths and sensitive data before public disclosure. A local Git identity can include a personal email. Do not expose a private history without approval. Keep the accepted tree and release SHA linked if publication requires a different history.
 5. Record real inference separately from simulated coverage. Confirm the owner has accepted the candidate before public release.
-6. Check the Registry projection for both the pack and the version. v0.2.0 expects `supported_os = ["MacOS"]` and `supported_accelerators = []`. Keep the Apple Silicon requirement visible on the card. Run the [Metal restoration checks](REGISTRY.md) before reintroducing the GPU tag.
+6. Check the Registry projection for both the pack and the version. The v0.2.1 candidate expects `supported_os = ["MacOS"]` and `supported_accelerators = []`. Keep the Apple Silicon requirement visible on the card. Run the [Metal restoration checks](REGISTRY.md) before reintroducing the GPU tag.
 
 ## Read-only rehearsal before tagging
 

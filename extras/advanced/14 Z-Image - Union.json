@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · z-image-turbo-controlnet-union-2.1",
       "widgets_values": [
@@ -159,7 +159,7 @@
       "properties": {
         "Node name for S&R": "RunnerControlImage",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Control 1 · Edges",
       "widgets_values": [
@@ -279,7 +279,7 @@
       "properties": {
         "Node name for S&R": "RunnerControlImage",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Control 2 · Lines",
       "widgets_values": [
@@ -378,7 +378,7 @@
       "properties": {
         "Node name for S&R": "RunnerUnion",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Z-Image Turbo Union · Global strength",
       "widgets_values": [

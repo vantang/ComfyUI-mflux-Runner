@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · dev",
       "widgets_values": [
@@ -101,7 +101,7 @@
       "properties": {
         "Node name for S&R": "RunnerDynamicLoRA",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Choose the matching local IC LoRA",
       "widgets_values": [
@@ -261,7 +261,7 @@
       "properties": {
         "Node name for S&R": "RunnerInContext",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Two panels · size per panel",
       "widgets_values": [

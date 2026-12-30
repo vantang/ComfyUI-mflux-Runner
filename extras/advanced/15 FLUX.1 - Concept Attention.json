@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · dev",
       "widgets_values": [
@@ -239,7 +239,7 @@
       "properties": {
         "Node name for S&R": "RunnerConcept",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Analyze the supplied image",
       "widgets_values": [

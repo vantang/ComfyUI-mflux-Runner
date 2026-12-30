@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · depth-pro",
       "widgets_values": [
@@ -144,7 +144,7 @@
       "properties": {
         "Node name for S&R": "RunnerDepthPro",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Estimate depth once",
       "widgets_values": [],
@@ -187,7 +187,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · krea-2",
       "widgets_values": [
@@ -308,7 +308,7 @@
       "properties": {
         "Node name for S&R": "RunnerDepthControl",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Krea 2 · Use the supplied map",
       "widgets_values": [

@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · seedvr2-3b",
       "widgets_values": [
@@ -175,7 +175,7 @@
       "properties": {
         "Node name for S&R": "RunnerSeedVR2",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "SeedVR2 · Double the size",
       "widgets_values": [

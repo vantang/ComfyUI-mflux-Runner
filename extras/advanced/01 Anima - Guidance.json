@@ -41,7 +41,7 @@
       "properties": {
         "Node name for S&R": "RunnerLocalModel",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Local model · anima-base",
       "widgets_values": [
@@ -101,7 +101,7 @@
       "properties": {
         "Node name for S&R": "RunnerDynamicLoRA",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Optional Anima LoRA",
       "widgets_values": [
@@ -222,7 +222,7 @@
       "properties": {
         "Node name for S&R": "RunnerGenerateAdvanced",
         "cnr_id": "mflux-runner",
-        "ver": "0.2.0"
+        "ver": "0.2.1"
       },
       "title": "Anima Base · Text to image",
       "widgets_values": [
